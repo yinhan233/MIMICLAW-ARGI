@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>MimiClaw 网页控制台</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        #messages {
+            height: 400px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            overflow-y: auto;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .msg {
+            margin: 6px 0;
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .from-esp {
+            background: #e3f2fd;
+        }
+
+        .from-web {
+            background: #f1f8e9;
+            text-align: right;
+        }
+
+        #inputBox {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        #connect {
+            width: 100%;
+            padding: 12px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>MimiClaw 网页控制台</h2>
+    <button id="connect">连接 ESP32</button>
+    <div id="messages"></div>
+    <input type="text" id="inputBox" placeholder="输入消息发送给 ESP32..." disabled>
+</body>
+
+<script>
+    // ====================== 你只需要改这一行！======================
+    const ESP_IP = "192.168.1.122"; // 改成你的 ESP32 获取到的 IP
+    // ==============================================================
+
+    const WS_PORT = 18789;
+    let ws;
+    const messagesDiv = document.getElementById('messages');
+    const inputBox = document.getElementById('inputBox');
+    const connectBtn = document.getElementById('connect');
+
+    // 连接 WebSocket
+    function connect() {
+        ws = new WebSocket(`ws://${ESP_IP}:${WS_PORT}`);
+
+        ws.onopen = () => {
+            addMsg("✅ 已连接到 ESP32", "system");
+            inputBox.disabled = false;
+            connectBtn.textContent = "已连接";
+            connectBtn.style.background = "#4CAF50";
+        };
+
+        // 接收 ESP 发来的消息
+        ws.onmessage = (event) => {
+            addMsg("ESP32：" + event.data, "from-esp");
+        };
+
+        ws.onclose = () => {
+            addMsg("❌ 断开连接", "system");
+            inputBox.disabled = true;
+            connectBtn.textContent = "重新连接";
+            connectBtn.style.background = "#2196F3";
+        };
+
+        ws.onerror = () => {
+            addMsg("⚠️ 连接失败，请检查 ESP IP 是否正确", "system");
+        };
+    }
+
+    // 发送消息给 ESP
+    inputBox.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && inputBox.value.trim() !== '') {
+            const text = inputBox.value;
+            ws.send(text);
+            addMsg("我：" + text, "from-web");
+            inputBox.value = '';
+        }
+    });
+
+    // 显示消息
+    function addMsg(text, type) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + type;
+        div.textContent = text;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    connectBtn.onclick = connect;
+</script>
+
+</html>
