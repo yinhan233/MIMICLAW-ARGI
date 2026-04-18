@@ -92,9 +92,22 @@ esp_err_t tool_light_intensity_execute(const char* input_json,
 esp_err_t tool_dht11_read_execute(const char* input_json,
     char* output, size_t output_size)
 {
-    dht11_data_t data = dht11_read();
+    dht11_data_t data;
+    for (int retry = 0; retry < 3; retry++) {
+        data = dht11_read();
+        if (data.success && data.humidity > 1.0f && data.temperature > 1.0f) {
+            break;
+        }
+        if (retry < 2) {
+            vTaskDelay(pdMS_TO_TICKS(1500));
+        }
+    }
     if (!data.success) {
         snprintf(output, output_size, "{\"error\":\"read_failed\"}");
+        return ESP_FAIL;
+    }
+    if (data.humidity <= 1.0f && data.temperature <= 1.0f) {
+        snprintf(output, output_size, "{\"error\":\"invalid_data\"}");
         return ESP_FAIL;
     }
     snprintf(output, output_size,
