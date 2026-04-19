@@ -261,7 +261,7 @@ esp_err_t tool_registry_init(void)
                              "\"r\":{\"type\":\"integer\",\"description\":\"Red value (0-255)\"},"
                              "\"g\":{\"type\":\"integer\",\"description\":\"Green value (0-255)\"},"
                              "\"b\":{\"type\":\"integer\",\"description\":\"Blue value (0-255)\"}},"
-                             "\"required\":[\"r\",\"g\",\"b\"]}",
+                             "\"required\":[\"index\",\"r\",\"g\",\"b\"]}",
         .execute = tool_led_control_execute,
     };
     register_tool(&led_ctrl);
@@ -285,7 +285,13 @@ esp_err_t tool_registry_init(void)
         .execute = tool_diaphragm_pump_run_execute,
     };
     register_tool(&diaphragm_pump);
-
+    mimi_tool_t fan_tool = {
+        .name = "tool_fan_run",
+        .description = "Turn on the ventilation fan for a specific number of seconds.",
+        .input_schema_json = "{\"type\":\"object\",\"properties\":{\"seconds\":{\"type\":\"integer\",\"description\":\"Running time in seconds\"}},\"required\":[\"seconds\"]}",
+        .execute = tool_fan_run_execute,
+    };
+    register_tool(&fan_tool);
     build_tools_json();
 
     ESP_LOGI(TAG, "Tool registry initialized");

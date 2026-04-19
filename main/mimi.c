@@ -1,33 +1,33 @@
-#include <stdio.h>
-#include <string.h>
+#include "agent/agent_loop.h"
+#include "bus/message_bus.h"
+#include "channels/feishu/feishu_bot.h"
+#include "channels/telegram/telegram_bot.h"
+#include "cli/serial_cli.h"
+#include "cron/cron_service.h"
+#include "esp_event.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#include "esp_spiffs.h"
+#include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "esp_log.h"
-#include "esp_event.h"
-#include "esp_system.h"
-#include "esp_heap_caps.h"
-#include "esp_spiffs.h"
-#include "nvs_flash.h"
-#include "tools/tool_agriculture.h"
-#include "mimi_config.h"
-#include "bus/message_bus.h"
-#include "wifi/wifi_manager.h"
-#include "channels/telegram/telegram_bot.h"
-#include "channels/feishu/feishu_bot.h"
+#include "gateway/ws_server.h"
+#include "heartbeat/heartbeat.h"
 #include "llm/llm_proxy.h"
-#include "agent/agent_loop.h"
 #include "memory/memory_store.h"
 #include "memory/session_mgr.h"
-#include "gateway/ws_server.h"
-#include "cli/serial_cli.h"
-#include "proxy/http_proxy.h"
-#include "tools/tool_registry.h"
-#include "cron/cron_service.h"
-#include "heartbeat/heartbeat.h"
-#include "skills/skill_loader.h"
+#include "mimi_config.h"
+#include "nvs_flash.h"
 #include "onboard/wifi_onboard.h"
+#include "proxy/http_proxy.h"
+#include "skills/skill_loader.h"
+#include "tools/tool_agriculture.h"
+#include "tools/tool_registry.h"
+#include "wifi/wifi_manager.h"
+#include <stdio.h>
+#include <string.h>
 
-static const char *TAG = "mimi";
+static const char* TAG = "mimi";
 
 static esp_err_t init_nvs(void)
 {
@@ -63,13 +63,14 @@ static esp_err_t init_spiffs(void)
 }
 
 /* Outbound dispatch task: reads from outbound queue and routes to channels */
-static void outbound_dispatch_task(void *arg)
+static void outbound_dispatch_task(void* arg)
 {
     ESP_LOGI(TAG, "Outbound dispatch started");
 
     while (1) {
         mimi_msg_t msg;
-        if (message_bus_pop_outbound(&msg, UINT32_MAX) != ESP_OK) continue;
+        if (message_bus_pop_outbound(&msg, UINT32_MAX) != ESP_OK)
+            continue;
 
         ESP_LOGI(TAG, "Dispatching response to %s:%s", msg.channel, msg.chat_id);
 
@@ -113,9 +114,9 @@ void app_main(void)
 
     /* Print memory info */
     ESP_LOGI(TAG, "Internal free: %d bytes",
-             (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+        (int)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
     ESP_LOGI(TAG, "PSRAM free:    %d bytes",
-             (int)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+        (int)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
 
     /* Phase 1: Core infrastructure */
     ESP_ERROR_CHECK(init_nvs());
@@ -160,8 +161,8 @@ void app_main(void)
 
     if (!wifi_ok) {
         ESP_LOGW(TAG, "Entering WiFi onboarding mode...");
-        wifi_onboard_start(WIFI_ONBOARD_MODE_CAPTIVE);  /* blocks, restarts on success */
-        return;  /* unreachable */
+        wifi_onboard_start(WIFI_ONBOARD_MODE_CAPTIVE); /* blocks, restarts on success */
+        return; /* unreachable */
     }
 
     if (wifi_onboard_start(WIFI_ONBOARD_MODE_ADMIN) != ESP_OK) {
@@ -171,14 +172,16 @@ void app_main(void)
     {
         /* Outbound dispatch task should start first to avoid dropping early replies. */
         ESP_ERROR_CHECK((xTaskCreatePinnedToCore(
-            outbound_dispatch_task, "outbound",
-            MIMI_OUTBOUND_STACK, NULL,
-            MIMI_OUTBOUND_PRIO, NULL, MIMI_OUTBOUND_CORE) == pdPASS)
-            ? ESP_OK : ESP_FAIL);
+                             outbound_dispatch_task, "outbound",
+                             MIMI_OUTBOUND_STACK, NULL,
+                             MIMI_OUTBOUND_PRIO, NULL, MIMI_OUTBOUND_CORE)
+                            == pdPASS)
+                ? ESP_OK
+                : ESP_FAIL);
 
         /* Start network-dependent services */
         ESP_ERROR_CHECK(agent_loop_start());
-        ESP_ERROR_CHECK(telegram_bot_start());
+        // ESP_ERROR_CHECK(telegram_bot_start());
         ESP_ERROR_CHECK(feishu_bot_start());
         cron_service_start();
         heartbeat_start();

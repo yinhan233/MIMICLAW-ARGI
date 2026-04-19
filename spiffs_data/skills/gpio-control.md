@@ -1,37 +1,51 @@
 # GPIO Control
 
-Control and monitor GPIO pins on the ESP32-S3 for digital I/O.
+Read or write digital GPIO pins on the ESP32-S3. Use this skill for general-purpose digital I/O only — all agriculture devices have dedicated tools and must NOT be controlled via raw GPIO.
 
 ## When to use
 When the user asks to:
-- Turn on/off LEDs, relays, or other outputs
-- Check switch states, button presses, or sensor readings
-- Confirm digital I/O status (switch confirmation)
-- Get an overview of all GPIO pin states
+- Read or write a general-purpose digital pin that is not occupied by a dedicated device
+- Check a spare GPIO state for debugging or custom circuits
 
-## How to use
-1. To **read a switch/sensor**: use gpio_read with the pin number
-   - Returns HIGH (1) or LOW (0)
-   - HIGH typically means switch is ON / circuit closed
-   - LOW typically means switch is OFF / circuit open
-2. To **set an output**: use gpio_write with pin and state (1=HIGH, 0=LOW)
-3. To **scan all pins**: use gpio_read_all for a full status overview
-4. For **switch confirmation**: read the pin, report state, optionally toggle and re-read to verify
+## Occupied pins (DO NOT control via gpio_write)
+The following pins are wired to dedicated peripherals. Use the listed tool instead:
+
+| Pin(s) | Device | Use this tool |
+|--------|--------|---------------|
+| 2 | DHT11 temperature/humidity sensor | `tool_dht11_read` |
+| 4 | WS2812 LED strip | `tool_led_control` |
+| 5 | Water pump relay/MOSFET | `tool_water_pump_run` |
+| 6 | Diaphragm (fertilizer) pump relay/MOSFET | `tool_diaphragm_pump_run` |
+| 8, 9 | I2C bus (BH1750) | `tool_light_intensity` |
+| 10, 11 | HC-SR04 ultrasonic #1 (water level) | `tool_water_detect` |
+| 12, 13 | HC-SR04 ultrasonic #2 (fertilizer level) | `tool_liquid_fertilizer` |
+| 15 | Ventilation Fan relay/MOSFET | `tool_fan_run` |
+| 16, 17 | UART2 (NPK soil sensor) | `get_data_soil` |
+
+If a user asks to control any of the above devices, always use the dedicated tool — never `gpio_write`.
+
+## Available tools
+1. **gpio_read** `{"pin": <int>}` — Read a pin's digital state (HIGH/LOW)
+2. **gpio_write** `{"pin": <int>, "state": <0|1>}` — Set a pin HIGH (1) or LOW (0)
+3. **gpio_read_all** `{}` — Read all allowed pins at once
 
 ## Pin safety
-- Only pins within the allowed range can be accessed
-- ESP32 flash pins (6-11) are always blocked
-- If a pin is rejected, suggest an alternative within the allowed range
+- Only pins in the allowed list are accessible: 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,21,38,46
+- ESP32 flash pins are blocked by the GPIO policy at firmware level
+- Pins occupied by dedicated devices are technically allowed by policy but should NOT be written to — it will disrupt sensor/actuator operation
+- If a pin is rejected, suggest an alternative unoccupied pin
 
 ## Example
-User: "Check if the switch on pin 4 is on"
-→ gpio_read {"pin": 4}
-→ "Pin 4 = HIGH"
-→ "The switch on pin 4 is currently ON (HIGH)."
+User: "Is pin 18 HIGH?"
+→ gpio_read {"pin": 18}
+→ "Pin 18 = HIGH"
 
-User: "Turn on the relay on pin 5"
-→ gpio_write {"pin": 5, "state": 1}
-→ "Pin 5 set to HIGH"
-→ gpio_read {"pin": 5}
-→ "Pin 5 = HIGH"
-→ "Relay on pin 5 is now ON. Confirmed HIGH."
+User: "Turn on the water pump"
+→ Do NOT use gpio_write. Use tool_water_pump_run {"seconds": 10} instead.
+
+User: "Turn on the fan"
+→ Do NOT use gpio_write. Use tool_fan_run {"seconds": 10} instead.
+
+User: "Set pin 18 LOW"
+→ gpio_write {"pin": 18, "state": 0}
+→ "Pin 18 set to LOW"

@@ -4,6 +4,7 @@
 #include "dht11.h"
 #include "driver/i2c_master.h"
 #include "esp_log.h"
+#include "fan_ctrl.h"
 #include "hc_sr04.h"
 #include "hc_sr04_2.h"
 #include "npk_sensor.h"
@@ -36,11 +37,12 @@ void tool_agriculture_init(void)
     };
     i2c_new_master_bus(&bus_cfg, &s_i2c_bus_handle);
     bh1750_init(s_i2c_bus_handle);
-    pump_timer_init(s_i2c_bus_handle);
+    pump_timer_init();
     hc_sr04_init();
     hc_sr04_2_init();
     dht11_init();
     ws2812_led_init();
+    fan_init(&fan);
 }
 esp_err_t tool_get_data_soil_execute(const char* input_json,
     char* output, size_t output_size)
@@ -187,6 +189,30 @@ esp_err_t tool_diaphragm_pump_run_execute(const char* input_json,
     }
     run_diaphragm_pump_async(seconds);
     snprintf(output, output_size, "{\"status\":\"success\",\"device\":\"diaphragm_pump\",\"duration\":%u}", (unsigned int)seconds);
+
+    cJSON_Delete(root);
+    return ESP_OK;
+}
+esp_err_t tool_fan_run_execute(const char* input_json, char* output, size_t output_size)
+{
+    cJSON* root = cJSON_Parse(input_json);
+    if (!root) {
+        snprintf(output, output_size, "{\"status\":\"error\",\"message\":\"invalid_json\"}");
+        return ESP_FAIL;
+    }
+
+    cJSON* sec_item = cJSON_GetObjectItem(root, "seconds");
+    if (!sec_item || !cJSON_IsNumber(sec_item)) {
+        cJSON_Delete(root);
+        snprintf(output, output_size, "{\"status\":\"error\",\"message\":\"missing_seconds\"}");
+        return ESP_FAIL;
+    }
+
+    uint32_t seconds = sec_item->valueint;
+
+    start_fan_non_blocking(&fan, seconds);
+
+    snprintf(output, output_size, "{\"status\":\"success\",\"device\":\"fan\",\"duration\":%lu}", seconds);
 
     cJSON_Delete(root);
     return ESP_OK;

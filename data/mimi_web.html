@@ -73,7 +73,7 @@
 
 <script>
     // ====================== 你只需要改这一行！======================
-    const ESP_IP = "192.168.1.122"; // 改成你的 ESP32 获取到的 IP
+    const ESP_IP = "192.168.1.103"; // 改成你的 ESP32 获取到的 IP
     // ==============================================================
 
     const WS_PORT = 18789;
@@ -114,7 +114,13 @@
     inputBox.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && inputBox.value.trim() !== '') {
             const text = inputBox.value;
-            ws.send(text);
+            // 将文本包装成 JSON 格式发送
+            ws.send(JSON.stringify({
+    type: "chat",
+    message: text,
+    content: text,
+    text: text
+}));
             addMsg("我：" + text, "from-web");
             inputBox.value = '';
         }

@@ -1,5 +1,6 @@
 # User Profile
 
-- Name: (not set)
-- Language: Chinese / English
-- Timezone: (not set)
+- Name: 尊敬的主人
+- Language: Chinese
+- Timezone: Asia/Shanghai (UTC+8)
+- Location: Shanghai

@@ -8,14 +8,19 @@
 #endif
 
 #ifndef MIMI_SECRET_WIFI_SSID
-#define MIMI_SECRET_WIFI_SSID "HZAUAIoTLab"
+#define MIMI_SECRET_WIFI_SSID "HZAUAIoTLab0"
 #endif
 #ifndef MIMI_SECRET_WIFI_PASS
 #define MIMI_SECRET_WIFI_PASS "hzauaiotlab"
 #endif
-#ifndef MIMI_SECRET_TG_TOKEN
-#define MIMI_SECRET_TG_TOKEN ""
+
+#ifndef MIMI_SECRET_FEISHU_APP_ID
+#define MIMI_SECRET_FEISHU_APP_ID "cli_a968b886b338dcc5"
 #endif
+#ifndef MIMI_SECRET_FEISHU_APP_SECRET
+#define MIMI_SECRET_FEISHU_APP_SECRET "JeNSgNYk52UmX9KTluQHTe2D67rZckyN"
+#endif
+
 #ifndef MIMI_SECRET_API_KEY
 #define MIMI_SECRET_API_KEY "sk-534a5d4bb0da4386a8b72ded946daecf"
 #endif
@@ -25,6 +30,7 @@
 #ifndef MIMI_SECRET_MODEL_PROVIDER
 #define MIMI_SECRET_MODEL_PROVIDER "openai"
 #endif
+
 #ifndef MIMI_SECRET_PROXY_HOST
 #define MIMI_SECRET_PROXY_HOST ""
 #endif
@@ -34,25 +40,23 @@
 #ifndef MIMI_SECRET_PROXY_TYPE
 #define MIMI_SECRET_PROXY_TYPE ""
 #endif
+
+#ifndef MIMI_SECRET_TG_TOKEN
+#define MIMI_SECRET_TG_TOKEN ""
+#endif
 #ifndef MIMI_SECRET_SEARCH_KEY
 #define MIMI_SECRET_SEARCH_KEY ""
-#endif
-#ifndef MIMI_SECRET_FEISHU_APP_ID
-#define MIMI_SECRET_FEISHU_APP_ID ""
-#endif
-#ifndef MIMI_SECRET_FEISHU_APP_SECRET
-#define MIMI_SECRET_FEISHU_APP_SECRET ""
 #endif
 #ifndef MIMI_SECRET_TAVILY_KEY
 #define MIMI_SECRET_TAVILY_KEY ""
 #endif
+
 
 /* WiFi */
 #define MIMI_WIFI_MAX_RETRY 10
 #define MIMI_WIFI_RETRY_BASE_MS 1000
 #define MIMI_WIFI_RETRY_MAX_MS 30000
 
-/* Telegram Bot */
 #define MIMI_TG_POLL_TIMEOUT_S 30
 #define MIMI_TG_MAX_MSG_LEN 4096
 #define MIMI_TG_POLL_STACK (12 * 1024)
@@ -79,12 +83,11 @@
 #define MIMI_MAX_TOOL_CALLS 4
 #define MIMI_AGENT_SEND_WORKING_STATUS 1
 
-/* Timezone (POSIX TZ format) */
-#define MIMI_TIMEZONE "PST8PDT,M3.2.0,M11.1.0"
+#define MIMI_TIMEZONE "CST-8"
 
-/* LLM */
-#define MIMI_LLM_DEFAULT_MODEL "claude-opus-4-5"
-#define MIMI_LLM_PROVIDER_DEFAULT "anthropic"
+/* LLM Defaults */
+#define MIMI_LLM_DEFAULT_MODEL "deepseek-chat"
+#define MIMI_LLM_PROVIDER_DEFAULT "openai"
 #define MIMI_LLM_MAX_TOKENS 4096
 #define MIMI_LLM_API_URL "https://api.anthropic.com/v1/messages"
 #define MIMI_OPENAI_API_URL "https://api.deepseek.com/v1/chat/completions"
