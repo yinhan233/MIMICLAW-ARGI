@@ -20,7 +20,9 @@
 #ifndef MIMI_SECRET_FEISHU_APP_SECRET
 #define MIMI_SECRET_FEISHU_APP_SECRET "JeNSgNYk52UmX9KTluQHTe2D67rZckyN"
 #endif
-
+#ifndef MIMI_KNOWLEDGE_SERVER_URL
+#define MIMI_KNOWLEDGE_SERVER_URL "http://192.168.1.108:8000/query"
+#endif
 #ifndef MIMI_SECRET_API_KEY
 #define MIMI_SECRET_API_KEY "sk-534a5d4bb0da4386a8b72ded946daecf"
 #endif
@@ -50,7 +52,6 @@
 #ifndef MIMI_SECRET_TAVILY_KEY
 #define MIMI_SECRET_TAVILY_KEY ""
 #endif
-
 
 /* WiFi */
 #define MIMI_WIFI_MAX_RETRY 10
@@ -90,7 +91,7 @@
 #define MIMI_LLM_PROVIDER_DEFAULT "openai"
 #define MIMI_LLM_MAX_TOKENS 4096
 #define MIMI_LLM_API_URL "https://api.anthropic.com/v1/messages"
-#define MIMI_OPENAI_API_URL "https://api.deepseek.com/v1/chat/completions"
+#define MIMI_OPENAI_API_URL "http://192.168.1.108:8000/v1/chat/completions"
 #define MIMI_LLM_API_VERSION "2023-06-01"
 #define MIMI_LLM_STREAM_BUF_SIZE (32 * 1024)
 #define MIMI_LLM_LOG_VERBOSE_PAYLOAD 0

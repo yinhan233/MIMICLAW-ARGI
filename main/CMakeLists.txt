@@ -25,6 +25,7 @@ idf_component_register(
         "skills/skill_loader.c"
         "onboard/wifi_onboard.c"
         "tools/tool_agriculture.c"
+        "tools/tool_knowledge.c"
     INCLUDE_DIRS
         "."
     REQUIRES

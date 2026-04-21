@@ -9,7 +9,7 @@
 #include "tools/tool_gpio.h"
 #include "tools/tool_web_search.h"
 #include <string.h>
-
+#include "tools/tool_knowledge.h"
 static const char* TAG = "tools";
 
 #define MAX_TOOLS 24
@@ -292,6 +292,17 @@ esp_err_t tool_registry_init(void)
         .execute = tool_fan_run_execute,
     };
     register_tool(&fan_tool);
+    /*知识库相关*/
+    tool_knowledge_init();
+    mimi_tool_t knowledge = {
+        .name = "query_knowledge",
+        .description = "Query the local agriculture knowledge base for plant cultivation, environment parameters, water/fertilizer management, and crop-specific information. Use this when the user asks about plants, crops, growing conditions, or agricultural practices.",
+        .input_schema_json = "{\"type\":\"object\","
+        "\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"The question or topic to search for in the knowledge base\"}},"
+        "\"required\":[\"query\"]}",
+        .execute = tool_query_knowledge_execute,
+    };
+    register_tool(&knowledge);
     build_tools_json();
 
     ESP_LOGI(TAG, "Tool registry initialized");
