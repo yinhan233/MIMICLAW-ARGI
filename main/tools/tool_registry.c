@@ -7,6 +7,7 @@
 #include "tools/tool_files.h"
 #include "tools/tool_get_time.h"
 #include "tools/tool_gpio.h"
+#include "tools/tool_knowledge_query.h"
 #include "tools/tool_web_search.h"
 #include <string.h>
 
@@ -55,6 +56,20 @@ static void build_tools_json(void)
 esp_err_t tool_registry_init(void)
 {
     s_tool_count = 0;
+
+    /* Register knowledge_query */
+    tool_knowledge_query_init();
+
+    mimi_tool_t kq = {
+        .name = "knowledge_query",
+        .description = "Query the external agriculture knowledge server for tomato cultivation, fertilization, watering, and greenhouse guidance.",
+        .input_schema_json = "{\"type\":\"object\","
+                             "\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"Knowledge query, e.g. dwarf tomato fertilization\"},"
+                             "\"limit\":{\"type\":\"integer\",\"description\":\"Maximum number of knowledge chunks to return\"}},"
+                             "\"required\":[\"query\"]}",
+        .execute = tool_knowledge_query_execute,
+    };
+    register_tool(&kq);
 
     /* Register web_search */
     tool_web_search_init();

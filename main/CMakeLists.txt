@@ -17,6 +17,7 @@ idf_component_register(
         "heartbeat/heartbeat.c"
         "tools/tool_registry.c"
         "tools/tool_cron.c"
+        "tools/tool_knowledge_query.c"
         "tools/tool_web_search.c"
         "tools/tool_get_time.c"
         "tools/tool_files.c"

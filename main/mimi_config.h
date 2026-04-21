@@ -50,6 +50,12 @@
 #ifndef MIMI_SECRET_TAVILY_KEY
 #define MIMI_SECRET_TAVILY_KEY ""
 #endif
+#ifndef MIMI_SECRET_KNOWLEDGE_URL
+#define MIMI_SECRET_KNOWLEDGE_URL ""
+#endif
+#ifndef MIMI_SECRET_KNOWLEDGE_TOKEN
+#define MIMI_SECRET_KNOWLEDGE_TOKEN ""
+#endif
 
 
 /* WiFi */
@@ -156,6 +162,8 @@
 #define MIMI_NVS_KEY_PROXY_HOST "host"
 #define MIMI_NVS_KEY_PROXY_PORT "port"
 #define MIMI_NVS_KEY_PROXY_TYPE "proxy_type"
+#define MIMI_NVS_KEY_KNOWLEDGE_URL "knowledge_url"
+#define MIMI_NVS_KEY_KNOWLEDGE_TOKEN "knowledge_token"
 
 /* WiFi Onboarding (Captive Portal) */
 #define MIMI_ONBOARD_AP_PREFIX "MimiClaw-"

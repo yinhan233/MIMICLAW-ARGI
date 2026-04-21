@@ -1,6 +1,6 @@
 # Agriculture
 
-Handle plant cultivation, greenhouse management, irrigation, fertilization, lighting, and agriculture-device decisions using local sensors, local knowledge files, and web search when needed.
+Handle plant cultivation, greenhouse management, irrigation, fertilization, lighting, and agriculture-device decisions using local sensors, the external knowledge server, local knowledge files, and web search when needed.
 
 ## When to use
 When the user asks about:
@@ -56,10 +56,11 @@ Never execute these without first reading relevant sensors and verifying safety 
 - Combine humidity, temperature, airflow assumptions, plant symptoms, and literature notes.
 
 ## Knowledge base access
-1. `/spiffs/config/agriculture/INDEX.md` — knowledge base index and structure
-2. Crop-specific files under `/spiffs/config/agriculture/crops/` (e.g., `tomato.md`)
-3. Literature notes under `/spiffs/config/agriculture/paper_notes/`
-4. If local knowledge is insufficient, use `web_search` for current agronomy sources, weather, pest outbreaks, or cultivar-specific guidance.
+1. Use `knowledge_query` first for agronomy questions such as watering, fertilization, disease prevention, and dwarf tomato management.
+2. `/spiffs/config/agriculture/INDEX.md` — knowledge base index and structure
+3. Crop-specific files under `/spiffs/config/agriculture/crops/` (e.g., `tomato.md`)
+4. Literature notes under `/spiffs/config/agriculture/paper_notes/`
+5. If local knowledge and `knowledge_query` are insufficient, use `web_search` for current agronomy sources, weather, pest outbreaks, or cultivar-specific guidance.
 
 ## Literature handling
 - Raw PDF literature belongs in `/spiffs/config/agriculture/papers/`.
