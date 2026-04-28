@@ -1,33 +1,33 @@
 #include "tools/tool_gpio.h"
-#include "tools/gpio_policy.h"
 #include "mimi_config.h"
+#include "tools/gpio_policy.h"
 
+#include "cJSON.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
-#include "cJSON.h"
 
-#include <string.h>
 #include <stdio.h>
+#include <string.h>
 
-static const char *TAG = "tool_gpio";
+static const char* TAG = "tool_gpio";
 
 esp_err_t tool_gpio_init(void)
 {
     ESP_LOGI(TAG, "GPIO tool initialized (pin range %d-%d)",
-             MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
+        MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
     return ESP_OK;
 }
 
-esp_err_t tool_gpio_write_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_gpio_write_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
+    cJSON* root = cJSON_Parse(input_json);
     if (!root) {
         snprintf(output, output_size, "Error: invalid JSON input");
         return ESP_ERR_INVALID_ARG;
     }
 
-    cJSON *pin_obj = cJSON_GetObjectItem(root, "pin");
-    cJSON *state_obj = cJSON_GetObjectItem(root, "state");
+    cJSON* pin_obj = cJSON_GetObjectItem(root, "pin");
+    cJSON* state_obj = cJSON_GetObjectItem(root, "state");
 
     if (!cJSON_IsNumber(pin_obj)) {
         snprintf(output, output_size, "Error: 'pin' required (integer)");
@@ -52,14 +52,13 @@ esp_err_t tool_gpio_write_execute(const char *input_json, char *output, size_t o
             snprintf(output, output_size, "Error: pin %d is not in allowed list", pin);
         } else {
             snprintf(output, output_size, "Error: pin must be %d-%d",
-                     MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
+                MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
         }
         cJSON_Delete(root);
         return ESP_ERR_INVALID_ARG;
     }
 
-    if (gpio_set_direction(pin, GPIO_MODE_INPUT_OUTPUT) != ESP_OK ||
-        gpio_set_level(pin, state ? 1 : 0) != ESP_OK) {
+    if (gpio_set_direction(pin, GPIO_MODE_INPUT_OUTPUT) != ESP_OK || gpio_set_level(pin, state ? 1 : 0) != ESP_OK) {
         snprintf(output, output_size, "Error: failed to configure/write pin %d", pin);
         cJSON_Delete(root);
         return ESP_FAIL;
@@ -72,15 +71,15 @@ esp_err_t tool_gpio_write_execute(const char *input_json, char *output, size_t o
     return ESP_OK;
 }
 
-esp_err_t tool_gpio_read_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_gpio_read_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
+    cJSON* root = cJSON_Parse(input_json);
     if (!root) {
         snprintf(output, output_size, "Error: invalid JSON input");
         return ESP_ERR_INVALID_ARG;
     }
 
-    cJSON *pin_obj = cJSON_GetObjectItem(root, "pin");
+    cJSON* pin_obj = cJSON_GetObjectItem(root, "pin");
     if (!cJSON_IsNumber(pin_obj)) {
         snprintf(output, output_size, "Error: 'pin' required (integer)");
         cJSON_Delete(root);
@@ -98,7 +97,7 @@ esp_err_t tool_gpio_read_execute(const char *input_json, char *output, size_t ou
             snprintf(output, output_size, "Error: pin %d is not in allowed list", pin);
         } else {
             snprintf(output, output_size, "Error: pin must be %d-%d",
-                     MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
+                MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN);
         }
         cJSON_Delete(root);
         return ESP_ERR_INVALID_ARG;
@@ -115,11 +114,11 @@ esp_err_t tool_gpio_read_execute(const char *input_json, char *output, size_t ou
     return ESP_OK;
 }
 
-esp_err_t tool_gpio_read_all_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_gpio_read_all_execute(const char* input_json, char* output, size_t output_size)
 {
     (void)input_json;
 
-    char *cursor = output;
+    char* cursor = output;
     size_t remaining = output_size;
     int written;
     int count = 0;
@@ -134,19 +133,21 @@ esp_err_t tool_gpio_read_all_execute(const char *input_json, char *output, size_
 
     if (MIMI_GPIO_ALLOWED_CSV[0] != '\0') {
         /* Iterate over explicit allowlist */
-        const char *csv_cursor = MIMI_GPIO_ALLOWED_CSV;
+        const char* csv_cursor = MIMI_GPIO_ALLOWED_CSV;
         while (*csv_cursor != '\0') {
-            char *endptr = NULL;
+            char* endptr = NULL;
             long value;
 
             while (*csv_cursor == ' ' || *csv_cursor == '\t' || *csv_cursor == ',') {
                 csv_cursor++;
             }
-            if (*csv_cursor == '\0') break;
+            if (*csv_cursor == '\0')
+                break;
 
             value = strtol(csv_cursor, &endptr, 10);
             if (endptr == csv_cursor) {
-                while (*csv_cursor != '\0' && *csv_cursor != ',') csv_cursor++;
+                while (*csv_cursor != '\0' && *csv_cursor != ',')
+                    csv_cursor++;
                 continue;
             }
             if (!gpio_policy_pin_is_allowed((int)value)) {
@@ -158,9 +159,10 @@ esp_err_t tool_gpio_read_all_execute(const char *input_json, char *output, size_
             int level = gpio_get_level((int)value);
 
             written = snprintf(cursor, remaining, "%s%d=%s",
-                               count == 0 ? "" : ", ",
-                               (int)value, level ? "HIGH" : "LOW");
-            if (written < 0 || (size_t)written >= remaining) break;
+                count == 0 ? "" : ", ",
+                (int)value, level ? "HIGH" : "LOW");
+            if (written < 0 || (size_t)written >= remaining)
+                break;
             cursor += (size_t)written;
             remaining -= (size_t)written;
             count++;
@@ -169,15 +171,17 @@ esp_err_t tool_gpio_read_all_execute(const char *input_json, char *output, size_
     } else {
         /* Iterate over default range */
         for (int pin = MIMI_GPIO_MIN_PIN; pin <= MIMI_GPIO_MAX_PIN; pin++) {
-            if (!gpio_policy_pin_is_allowed(pin)) continue;
+            if (!gpio_policy_pin_is_allowed(pin))
+                continue;
 
             gpio_set_direction(pin, GPIO_MODE_INPUT);
             int level = gpio_get_level(pin);
 
             written = snprintf(cursor, remaining, "%s%d=%s",
-                               count == 0 ? "" : ", ",
-                               pin, level ? "HIGH" : "LOW");
-            if (written < 0 || (size_t)written >= remaining) break;
+                count == 0 ? "" : ", ",
+                pin, level ? "HIGH" : "LOW");
+            if (written < 0 || (size_t)written >= remaining)
+                break;
             cursor += (size_t)written;
             remaining -= (size_t)written;
             count++;

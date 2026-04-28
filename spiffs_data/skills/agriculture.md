@@ -21,7 +21,7 @@ Always call these first before making any judgment or control decision.
 | `tool_liquid_fertilizer` | {} | `{"distance_cm":<float>}` | HC-SR04 #2 fertilizer level |
 
 ## Actuator tools (control devices)
-Never execute these without first reading relevant sensors and verifying safety conditions.
+Always read relevant sensors first to verify basic safety. **However, if the user explicitly commands an action, you MUST execute it unless a critical data anomaly prevents it.**
 
 | Tool name | Parameters | Returns | Device |
 |-----------|-----------|---------|--------|
@@ -29,7 +29,12 @@ Never execute these without first reading relevant sensors and verifying safety 
 | `tool_diaphragm_pump_run` | `{"seconds":<int>}` | `{"status":"success","device":"diaphragm_pump","duration":<int>}` | Liquid fertilizer pump via relay/GPIO (auto-stops after seconds) |
 | `tool_led_control` | `{"index":<int>,"r":<int>,"g":<int>,"b":<int>}` | `{"led_index":<int>,"r":<int>,"g":<int>,"b":<int>}` | WS2812 LED strip. **MUST provide all 4 parameters.** Use `index: 255` to control ALL LEDs simultaneously. |
 | `tool_fan_run` | `{"seconds":<int>}` | `{"status":"success","device":"fan","duration":<int>}` | Ventilation fan via relay/GPIO (auto-stops after seconds) |
+
 ## Decision rules
+
+### User Override & Anomaly Handling (CRITICAL)
+- **Forced Execution:** If the user explicitly requests an action (e.g., "water again", "turn on the pump", "ventilate now"), you **MUST** bypass standard agronomic necessity checks (like "the soil is already moist") and execute the tool immediately. Do not refuse or act lazy on repeated user commands.
+- **Data Anomaly Exception:** Even during continuous user tasks or forced executions, if a basic safety read reveals a severe data anomaly (e.g., water tank `distance_cm` is extremely high indicating an empty tank, or sensors return `null`/`error`), you must abort the actuation to prevent hardware damage and explicitly report the anomaly to the user.
 
 ### Priority: EC over NPK
 - EC (μS/cm) is a direct electrical measurement and is more reliable than NPK values.
@@ -39,7 +44,7 @@ Never execute these without first reading relevant sensors and verifying safety 
 
 ### Watering
 - Check soil moisture (from NPK sensor `hum`), growth stage, time of day, and water tank level (`tool_water_detect`) together.
-- Do not irrigate during midday high temperature.
+- Do not irrigate during midday high temperature (unless explicitly commanded by the user).
 - Confirm water tank level is sufficient before running the pump.
 
 ### Fertilization
@@ -54,6 +59,11 @@ Never execute these without first reading relevant sensors and verifying safety 
 
 ### Disease risk
 - Combine humidity, temperature, airflow assumptions, plant symptoms, and literature notes.
+
+### Fan control
+- Before controlling the fan, first read air temperature and humidity via `tool_dht11_read` to evaluate air environment and humidity risk.
+- Automatic logic: High ambient humidity or poor air circulation requires turning on the ventilation fan properly.
+- User active request logic: When user issues fan control command, complete the necessary sensor verification first, then call `tool_fan_run` with the specified seconds parameter immediately.
 
 ## Knowledge base access
 1. `/spiffs/config/agriculture/INDEX.md` — knowledge base index and structure

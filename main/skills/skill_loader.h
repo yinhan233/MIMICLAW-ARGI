@@ -17,4 +17,4 @@ esp_err_t skill_loader_init(void);
  * @param size  Buffer size
  * @return Number of bytes written (0 if no skills found)
  */
-size_t skill_loader_build_summary(char *buf, size_t size);
+size_t skill_loader_build_summary(char* buf, size_t size);

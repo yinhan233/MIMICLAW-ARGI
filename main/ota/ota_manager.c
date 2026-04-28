@@ -1,14 +1,14 @@
 #include "ota_manager.h"
 
+#include "esp_crt_bundle.h"
+#include "esp_http_client.h"
+#include "esp_https_ota.h"
 #include "esp_log.h"
 #include "esp_ota_ops.h"
-#include "esp_http_client.h"
-#include "esp_crt_bundle.h"
-#include "esp_https_ota.h"
 
-static const char *TAG = "ota";
+static const char* TAG = "ota";
 
-esp_err_t ota_update_from_url(const char *url)
+esp_err_t ota_update_from_url(const char* url)
 {
     ESP_LOGI(TAG, "Starting OTA from: %s", url);
 

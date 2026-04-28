@@ -73,7 +73,9 @@ static void outbound_dispatch_task(void* arg)
             continue;
 
         ESP_LOGI(TAG, "Dispatching response to %s:%s", msg.channel, msg.chat_id);
-
+        ESP_LOGI(TAG, "OUTBOUND_DEBUG: ptr=%p strlen=%d content=%.60s from_cron=%d",
+            (void*)msg.content, (int)strlen(msg.content ? msg.content : ""),
+            msg.content ? msg.content : "(null)", (int)msg.from_cron);
         if (strcmp(msg.channel, MIMI_CHAN_TELEGRAM) == 0) {
             esp_err_t send_err = telegram_send_message(msg.chat_id, msg.content);
             if (send_err != ESP_OK) {
@@ -140,7 +142,7 @@ void app_main(void)
     ESP_ERROR_CHECK(agent_loop_init());
 
     /* Start Serial CLI first (works without WiFi) */
-    ESP_ERROR_CHECK(serial_cli_init());
+    // ESP_ERROR_CHECK(serial_cli_init());
 
     /* Start WiFi */
     esp_err_t wifi_err = wifi_manager_start();

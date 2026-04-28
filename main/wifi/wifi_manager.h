@@ -5,8 +5,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 
-#define WIFI_CONNECTED_BIT  BIT0
-#define WIFI_FAIL_BIT       BIT1
+#define WIFI_CONNECTED_BIT BIT0
+#define WIFI_FAIL_BIT BIT1
 
 /**
  * Initialize WiFi subsystem (STA mode).
@@ -33,12 +33,12 @@ bool wifi_manager_is_connected(void);
 /**
  * Get the current IP address string (or "0.0.0.0" if not connected).
  */
-const char *wifi_manager_get_ip(void);
+const char* wifi_manager_get_ip(void);
 
 /**
  * Save WiFi credentials to NVS.
  */
-esp_err_t wifi_manager_set_credentials(const char *ssid, const char *password);
+esp_err_t wifi_manager_set_credentials(const char* ssid, const char* password);
 
 /**
  * Get the event group for WiFi state (WIFI_CONNECTED_BIT / WIFI_FAIL_BIT).

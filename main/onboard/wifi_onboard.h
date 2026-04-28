@@ -2,9 +2,10 @@
 
 #include "esp_err.h"
 
-typedef enum {
-    WIFI_ONBOARD_MODE_CAPTIVE = 0,
-    WIFI_ONBOARD_MODE_ADMIN,
+typedef enum
+{
+  WIFI_ONBOARD_MODE_CAPTIVE = 0,
+  WIFI_ONBOARD_MODE_ADMIN,
 } wifi_onboard_mode_t;
 
 /**

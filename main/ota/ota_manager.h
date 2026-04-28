@@ -9,4 +9,4 @@
  * @param url  HTTPS URL to the firmware .bin file
  * @return ESP_OK on success (device will reboot), error code otherwise
  */
-esp_err_t ota_update_from_url(const char *url);
+esp_err_t ota_update_from_url(const char* url);

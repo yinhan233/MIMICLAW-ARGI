@@ -9,6 +9,7 @@
 #include "hc_sr04_2.h"
 #include "npk_sensor.h"
 #include "pump_timer.h"
+#include "tool_knowledge.h"
 #include "ws2812_led.h"
 static i2c_master_bus_handle_t s_i2c_bus_handle;
 static const char* TAG = "agriculture";
@@ -43,6 +44,7 @@ void tool_agriculture_init(void)
     dht11_init();
     ws2812_led_init();
     fan_init(&fan);
+    tool_knowledge_init();
 }
 esp_err_t tool_get_data_soil_execute(const char* input_json,
     char* output, size_t output_size)

@@ -54,7 +54,7 @@
         </div>
         <div class="field">
             <label>Model</label>
-            <input type="text" id="model" value="deepseek-chat" placeholder="deepseek-chat">
+             <input type="text" id="model" value="deepseek-v4-flash" placeholder="deepseek-v4-flash">
         </div>
         <div class="actions">
             <button class="btn btn-primary" onclick="saveConfig()">Save & Apply</button>
@@ -136,7 +136,7 @@ async function loadStatus() {
 // Save DeepSeek config
 async function saveConfig() {
     const apiKey = document.getElementById("apiKey").value.trim();
-    const model = document.getElementById("model").value.trim() || "deepseek-chat";
+    const model = document.getElementById("model").value.trim() || "deepseek-v4-flash";
     if (!apiKey) {
         showToast("Please enter an API key.", "error");
         return;
