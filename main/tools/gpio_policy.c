@@ -2,17 +2,17 @@
 
 #include "driver/gpio.h"
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #ifndef GPIO_IS_VALID_GPIO
 #define GPIO_IS_VALID_GPIO(pin) ((pin) >= 0)
 #endif
 
-static bool pin_in_allowlist(int pin, const char *csv)
+static bool pin_in_allowlist(int pin, const char* csv)
 {
-    const char *cursor;
+    const char* cursor;
 
     if (!csv || csv[0] == '\0') {
         return false;
@@ -20,7 +20,7 @@ static bool pin_in_allowlist(int pin, const char *csv)
 
     cursor = csv;
     while (*cursor != '\0') {
-        char *endptr = NULL;
+        char* endptr = NULL;
         long value;
 
         while (*cursor == ' ' || *cursor == '\t' || *cursor == ',') {
@@ -48,11 +48,11 @@ static bool pin_in_allowlist(int pin, const char *csv)
 }
 
 static bool pin_is_allowed_impl(int pin,
-                                const char *allowlist_csv,
-                                int min_pin,
-                                int max_pin,
-                                bool block_esp32_flash_pins,
-                                bool block_esp32s3_usb_pins)
+    const char* allowlist_csv,
+    int min_pin,
+    int max_pin,
+    bool block_esp32_flash_pins,
+    bool block_esp32s3_usb_pins)
 {
     bool in_policy;
 
@@ -87,30 +87,30 @@ bool gpio_policy_pin_is_allowed(int pin)
 {
 #if defined(CONFIG_IDF_TARGET_ESP32)
     return pin_is_allowed_impl(pin, MIMI_GPIO_ALLOWED_CSV,
-                               MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, true, false);
+        MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, true, false);
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
     return pin_is_allowed_impl(pin, MIMI_GPIO_ALLOWED_CSV,
-                               MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, false, true);
+        MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, false, true);
 #else
     return pin_is_allowed_impl(pin, MIMI_GPIO_ALLOWED_CSV,
-                               MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, false, false);
+        MIMI_GPIO_MIN_PIN, MIMI_GPIO_MAX_PIN, false, false);
 #endif
 }
 
-bool gpio_policy_pin_forbidden_hint(int pin, char *result, size_t result_len)
+bool gpio_policy_pin_forbidden_hint(int pin, char* result, size_t result_len)
 {
 #if defined(CONFIG_IDF_TARGET_ESP32)
     if (pin >= 6 && pin <= 11) {
         snprintf(result, result_len,
-                 "Error: pin %d is reserved for ESP32 flash/PSRAM (GPIO6-11); choose a different pin",
-                 pin);
+            "Error: pin %d is reserved for ESP32 flash/PSRAM (GPIO6-11); choose a different pin",
+            pin);
         return true;
     }
 #elif defined(CONFIG_IDF_TARGET_ESP32S3)
     if (pin == 19 || pin == 20) {
         snprintf(result, result_len,
-                 "Error: pin %d is reserved for ESP32-S3 USB Serial/JTAG (GPIO19/20); choose a different pin",
-                 pin);
+            "Error: pin %d is reserved for ESP32-S3 USB Serial/JTAG (GPIO19/20); choose a different pin",
+            pin);
         return true;
     }
 #else

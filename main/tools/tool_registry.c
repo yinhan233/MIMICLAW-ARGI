@@ -10,7 +10,6 @@
 #include "tools/tool_knowledge_query.h"
 #include "tools/tool_web_search.h"
 #include <string.h>
-
 static const char* TAG = "tools";
 
 #define MAX_TOOLS 24
@@ -283,7 +282,7 @@ esp_err_t tool_registry_init(void)
     // 注册水泵工具
     mimi_tool_t water_pump = {
         .name = "tool_water_pump_run",
-        .description = "Run water pump (pure water) for specified seconds at 100% speed. The pump will automatically stop after the duration.",
+        .description = "Run water pump (pure water) for specified seconds at 100% speed. The pump will automatically stop after the duration.The pump flow rate is 50 milliliters per second.",
         .input_schema_json = "{\"type\":\"object\","
                              "\"properties\":{\"seconds\":{\"type\":\"integer\",\"description\":\"Run duration in seconds\"}},"
                              "\"required\":[\"seconds\"]}",
@@ -293,7 +292,7 @@ esp_err_t tool_registry_init(void)
     // 注册液体肥泵控制工具
     mimi_tool_t diaphragm_pump = {
         .name = "tool_diaphragm_pump_run",
-        .description = "Run diaphragm pump (liquid fertilizer) for specified seconds at 100% speed. The pump will automatically stop after the duration.",
+        .description = "Run diaphragm pump (liquid fertilizer) for specified seconds at 100% speed. The pump will automatically stop after the duration.The pump flow rate is 50 milliliters per second.",
         .input_schema_json = "{\"type\":\"object\","
                              "\"properties\":{\"seconds\":{\"type\":\"integer\",\"description\":\"Run duration in seconds\"}},"
                              "\"required\":[\"seconds\"]}",
@@ -307,6 +306,16 @@ esp_err_t tool_registry_init(void)
         .execute = tool_fan_run_execute,
     };
     register_tool(&fan_tool);
+    /*知识库相关*/
+    mimi_tool_t knowledge = {
+        .name = "query_knowledge",
+        .description = "Query the local agriculture knowledge base for plant cultivation, environment parameters, water/fertilizer management, and crop-specific information. Use this when the user asks about plants, crops, growing conditions, or agricultural practices.",
+        .input_schema_json = "{\"type\":\"object\","
+                             "\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"The question or topic to search for in the knowledge base\"}},"
+                             "\"required\":[\"query\"]}",
+        .execute = tool_query_knowledge_execute,
+    };
+    register_tool(&knowledge);
     build_tools_json();
 
     ESP_LOGI(TAG, "Tool registry initialized");

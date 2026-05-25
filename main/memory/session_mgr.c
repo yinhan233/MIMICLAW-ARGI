@@ -1,17 +1,46 @@
 #include "session_mgr.h"
 #include "mimi_config.h"
 
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <dirent.h>
-#include <time.h>
-#include "esp_log.h"
 #include "cJSON.h"
+#include "esp_log.h"
+#include <dirent.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 
-static const char *TAG = "session";
-
-static void session_path(const char *chat_id, char *buf, size_t size)
+static const char* TAG = "session";
+static ssize_t read_line(char** lineptr, size_t* n, FILE* stream)
+{
+    if (!lineptr || !stream)
+        return -1;
+    if (!*lineptr || *n == 0) {
+        *n = 256;
+        *lineptr = malloc(*n);
+        if (!*lineptr)
+            return -1;
+    }
+    size_t pos = 0;
+    int ch;
+    while ((ch = fgetc(stream)) != EOF) {
+        if (pos + 1 >= *n) {
+            size_t new_n = *n * 2;
+            char* tmp = realloc(*lineptr, new_n);
+            if (!tmp)
+                return -1;
+            *lineptr = tmp;
+            *n = new_n;
+        }
+        (*lineptr)[pos++] = (char)ch;
+        if (ch == '\n')
+            break;
+    }
+    if (pos == 0 && ch == EOF)
+        return -1;
+    (*lineptr)[pos] = '\0';
+    return (ssize_t)pos;
+}
+static void session_path(const char* chat_id, char* buf, size_t size)
 {
     snprintf(buf, size, "%s/tg_%s.jsonl", MIMI_SPIFFS_SESSION_DIR, chat_id);
 }
@@ -22,23 +51,23 @@ esp_err_t session_mgr_init(void)
     return ESP_OK;
 }
 
-esp_err_t session_append(const char *chat_id, const char *role, const char *content)
+esp_err_t session_append(const char* chat_id, const char* role, const char* content)
 {
     char path[64];
     session_path(chat_id, path, sizeof(path));
 
-    FILE *f = fopen(path, "a");
+    FILE* f = fopen(path, "a");
     if (!f) {
         ESP_LOGE(TAG, "Cannot open session file %s", path);
         return ESP_FAIL;
     }
 
-    cJSON *obj = cJSON_CreateObject();
+    cJSON* obj = cJSON_CreateObject();
     cJSON_AddStringToObject(obj, "role", role);
     cJSON_AddStringToObject(obj, "content", content);
     cJSON_AddNumberToObject(obj, "ts", (double)time(NULL));
 
-    char *line = cJSON_PrintUnformatted(obj);
+    char* line = cJSON_PrintUnformatted(obj);
     cJSON_Delete(obj);
 
     if (line) {
@@ -50,12 +79,12 @@ esp_err_t session_append(const char *chat_id, const char *role, const char *cont
     return ESP_OK;
 }
 
-esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, int max_msgs)
+esp_err_t session_get_history_json(const char* chat_id, char* buf, size_t size, int max_msgs)
 {
     char path[64];
     session_path(chat_id, path, sizeof(path));
 
-    FILE *f = fopen(path, "r");
+    FILE* f = fopen(path, "r");
     if (!f) {
         /* No history yet */
         snprintf(buf, size, "[]");
@@ -63,19 +92,27 @@ esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, 
     }
 
     /* Read all lines into a ring buffer of cJSON objects */
-    cJSON *messages[MIMI_SESSION_MAX_MSGS];
+    cJSON* messages[MIMI_SESSION_MAX_MSGS];
     int count = 0;
     int write_idx = 0;
 
-    char line[2048];
-    while (fgets(line, sizeof(line), f)) {
+    char* line = NULL;
+    size_t line_cap = 0;
+    ssize_t line_len;
+    while ((line_len = read_line(&line, &line_cap, f)) != -1) {
         /* Strip newline */
-        size_t len = strlen(line);
-        if (len > 0 && line[len - 1] == '\n') line[len - 1] = '\0';
-        if (line[0] == '\0') continue;
+        if (line_len > 0 && line[line_len - 1] == '\n') {
+            line[--line_len] = '\0';
+        }
+        if (line_len > 0 && line[line_len - 1] == '\r') {
+            line[--line_len] = '\0';
+        }
+        if (line_len == 0)
+            continue;
 
-        cJSON *obj = cJSON_Parse(line);
-        if (!obj) continue;
+        cJSON* obj = cJSON_Parse(line);
+        if (!obj)
+            continue;
 
         /* Ring buffer: overwrite oldest if full */
         if (count >= max_msgs) {
@@ -83,20 +120,22 @@ esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, 
         }
         messages[write_idx] = obj;
         write_idx = (write_idx + 1) % max_msgs;
-        if (count < max_msgs) count++;
+        if (count < max_msgs)
+            count++;
     }
+    free(line);
     fclose(f);
 
     /* Build JSON array with only role + content */
-    cJSON *arr = cJSON_CreateArray();
+    cJSON* arr = cJSON_CreateArray();
     int start = (count < max_msgs) ? 0 : write_idx;
     for (int i = 0; i < count; i++) {
         int idx = (start + i) % max_msgs;
-        cJSON *src = messages[idx];
+        cJSON* src = messages[idx];
 
-        cJSON *entry = cJSON_CreateObject();
-        cJSON *role = cJSON_GetObjectItem(src, "role");
-        cJSON *content = cJSON_GetObjectItem(src, "content");
+        cJSON* entry = cJSON_CreateObject();
+        cJSON* role = cJSON_GetObjectItem(src, "role");
+        cJSON* content = cJSON_GetObjectItem(src, "content");
         if (role && content) {
             cJSON_AddStringToObject(entry, "role", role->valuestring);
             cJSON_AddStringToObject(entry, "content", content->valuestring);
@@ -111,7 +150,7 @@ esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, 
         cJSON_Delete(messages[idx]);
     }
 
-    char *json_str = cJSON_PrintUnformatted(arr);
+    char* json_str = cJSON_PrintUnformatted(arr);
     cJSON_Delete(arr);
 
     if (json_str) {
@@ -125,7 +164,7 @@ esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, 
     return ESP_OK;
 }
 
-esp_err_t session_clear(const char *chat_id)
+esp_err_t session_clear(const char* chat_id)
 {
     char path[64];
     session_path(chat_id, path, sizeof(path));
@@ -139,7 +178,7 @@ esp_err_t session_clear(const char *chat_id)
 
 void session_list(void)
 {
-    DIR *dir = opendir(MIMI_SPIFFS_SESSION_DIR);
+    DIR* dir = opendir(MIMI_SPIFFS_SESSION_DIR);
     if (!dir) {
         /* SPIFFS is flat, so list all files matching pattern */
         dir = opendir(MIMI_SPIFFS_BASE);
@@ -149,7 +188,7 @@ void session_list(void)
         }
     }
 
-    struct dirent *entry;
+    struct dirent* entry;
     int count = 0;
     while ((entry = readdir(dir)) != NULL) {
         if (strstr(entry->d_name, "tg_") && strstr(entry->d_name, ".jsonl")) {

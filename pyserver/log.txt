@@ -1,0 +1,37 @@
+(venv) dietpi@DietPi:~/pyserver$ python3 knowledge_server.py
+[knowledge_server] backend: chroma
+[knowledge_server] knowledge_root: /home/dietpi/pyserver/config/agriculture
+[knowledge_server] documents: 10
+[knowledge_server] chunks: 89
+[knowledge_server] deepseek_configured: True
+[knowledge_server] model: deepseek-v4-flash
+[knowledge_server] listening on http://0.0.0.0:8000
+[knowledge_server] endpoints: /health /query /reload /v1/chat/completions /set_api_key
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+[llm_proxy] 转发至 DeepSeek V4 | model: deepseek-v4-flash
+[llm_proxy] user_query: 现在我在养矮生番茄，请你每小时检测一次状态，根据土壤状态，定期加水加肥。注意考虑传感器误差。番茄在黑箱中，请你补光，要求符合番茄最佳生长色温和光强。然后每小时请...
+[llm_proxy] rag_context: 618 chars, 命中
+

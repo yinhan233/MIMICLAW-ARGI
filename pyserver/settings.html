@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MimiClaw - Server Settings</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: #f0f2f5; color: #333; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 32px 40px; text-align: center; }
+        .header h1 { font-size: 24px; margin-bottom: 4px; }
+        .header p { opacity: 0.85; font-size: 14px; }
+        .container { max-width: 700px; margin: 24px auto; padding: 0 20px; display: grid; gap: 20px; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .card h2 { font-size: 16px; color: #667eea; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #eee; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 6px; }
+        .field input { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; }
+        .field input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.15); }
+        .field input::placeholder { color: #bbb; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-secondary { background: #e8eaed; color: #555; }
+        .btn-secondary:hover { background: #dcdfe3; }
+        .btn-sm { padding: 6px 14px; font-size: 13px; }
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #e6f9ee; color: #2d8a4e; }
+        .badge-red { background: #fdecea; color: #c0392b; }
+        .status-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; }
+        .status-row span:first-child { color: #888; min-width: 120px; }
+        .toast { position: fixed; top: 20px; right: 20px; padding: 12px 20px; border-radius: 8px; color: white; font-size: 14px; z-index: 1000; opacity: 0; transform: translateY(-10px); transition: all 0.3s; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast-success { background: #2d8a4e; }
+        .toast-error { background: #c0392b; }
+        .test-area { margin-top: 12px; }
+        .test-result { margin-top: 8px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 13px; max-height: 100px; overflow-y: auto; word-break: break-word; display: none; }
+        .loading { opacity: 0.5; pointer-events: none; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>MimiClaw Knowledge Server</h1>
+    <p>Configuration Dashboard</p>
+</div>
+<div class="container">
+    <!-- DeepSeek API Config -->
+    <div class="card">
+        <h2>🔐 DeepSeek API Configuration</h2>
+        <div class="field">
+            <label>API Key</label>
+            <input type="password" id="apiKey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx">
+        </div>
+        <div class="field">
+            <label>Model</label>
+             <input type="text" id="model" value="deepseek-v4-flash" placeholder="deepseek-v4-flash">
+        </div>
+        <div class="actions">
+            <button class="btn btn-primary" onclick="saveConfig()">Save & Apply</button>
+        </div>
+    </div>
+    <!-- Status -->
+    <div class="card">
+        <h2>📈 Server Status</h2>
+        <div id="statusLoading" style="color:#888;font-size:14px;">Loading...</div>
+        <div id="statusBody" style="display:none;">
+            <div class="status-row"><span>DeepSeek</span><span id="deepseekStatus"><span class="badge badge-red">Not configured</span></span></div>
+            <div class="status-row"><span>Knowledge Base</span><span id="kbStatus"><span class="badge badge-green">Normal</span></span></div>
+            <div class="status-row"><span>Documents</span><span id="docCount">-</span></div>
+            <div class="status-row"><span>Chunks</span><span id="chunkCount">-</span></div>
+            <div class="status-row"><span>Backend</span><span id="backendType">-</span></div>
+        </div>
+        <div class="actions" style="margin-top:16px;">
+            <button class="btn btn-secondary btn-sm" onclick="loadStatus()">Refresh</button>
+        </div>
+    </div>
+    <!-- Test RAG Query -->
+    <div class="card">
+        <h2>🔍 Test Knowledge Retrieval</h2>
+        <div class="field">
+            <input type="text" id="testQuery" placeholder="Input a question to test RAG... e.g. 番茄开花期温度">
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="testRag()">Test Query</button>
+        <div class="test-result" id="testResult"></div>
+    </div>
+    <!-- Rebuild Index -->
+    <div class="card">
+        <h2>📧 Manage Index</h2>
+        <div style="font-size:13px;color:#888;margin-bottom:12px;">Force rebuild Chroma index from source markdown files.</div>
+        <button class="btn btn-secondary btn-sm" onclick="rebuildIndex()">Rebuild Index</button>
+        <div class="test-result" id="rebuildResult"></div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// Toast notifications
+function showToast(msg, type) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast toast-" + type + " show";
+    setTimeout(() => { t.classList.remove("show"); }, 3000);
+}
+// Check if any key is masked
+const KEY_MASKED = "******"; // shown in status
+// Load server status
+async function loadStatus() {
+    const lt = document.getElementById("statusLoading");
+    const lb = document.getElementById("statusBody");
+    lt.style.display = "block";
+    lb.style.display = "none";
+    try {
+        const r = await fetch("/health");
+        const d = await r.json();
+        document.getElementById("docCount").textContent = d.documents ?? "-";
+        document.getElementById("chunkCount").textContent = d.chunks ?? "-";
+        document.getElementById("backendType").textContent = d.backend ?? "-";
+        const dsEl = document.getElementById("deepseekStatus");
+        if (d.deepseek_configured) {
+            dsEl.innerHTML = '<span class="badge badge-green">Configured</span>';
+        } else {
+            dsEl.innerHTML = '<span class="badge badge-red">Not configured</span>';
+        }
+        const kbEl = document.getElementById("kbStatus");
+        if ((d.documents || 0) > 0) {
+            kbEl.innerHTML = '<span class="badge badge-green">' + d.documents + ' docs indexed</span>';
+        } else {
+            kbEl.innerHTML = '<span class="badge badge-red">Empty</span>';
+        }
+        lt.style.display = "none";
+        lb.style.display = "block";
+    } catch (e) {
+        lt.textContent = "Failed to connect to server.";
+    }
+}
+// Save DeepSeek config
+async function saveConfig() {
+    const apiKey = document.getElementById("apiKey").value.trim();
+    const model = document.getElementById("model").value.trim() || "deepseek-v4-flash";
+    if (!apiKey) {
+        showToast("Please enter an API key.", "error");
+        return;
+    }
+    try {
+        const r = await fetch("/set_api_key", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ api_key: apiKey, model: model })
+        });
+        const d = await r.json();
+        if (r.ok && d.status === "ok") {
+            showToast("Config saved successfully!", "success");
+            document.getElementById("apiKey").value = "";
+            loadStatus();
+        } else {
+            showToast("Error: " + (d.error || "Unknown"), "error");
+        }
+    } catch (e) {
+        showToast("Network error: " + e.message, "error");
+    }
+}
+// Test RAG query
+async function testRag() {
+    const query = document.getElementById("testQuery").value.trim();
+    if (!query) { showToast("Please enter a query.", "error"); return; }
+    const el = document.getElementById("testResult");
+    el.style.display = "block";
+    el.textContent = "Searching...";
+    try {
+        const r = await fetch("/query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: query, limit: 3 })
+        });
+        const d = await r.json();
+        if (d.answer) {
+            el.textContent = d.answer;
+        } else {
+            el.textContent = "No relevant content found.";
+        }
+    } catch (e) {
+        el.textContent = "Error: " + e.message;
+    }
+}
+// Rebuild index
+async function rebuildIndex() {
+    const el = document.getElementById("rebuildResult");
+    el.style.display = "block";
+    el.textContent = "Rebuilding index... This may take a moment.";
+    try {
+        const r = await fetch("/reload");
+        const d = await r.json();
+        el.textContent = "Done! Documents: " + d.documents + ", Chunks: " + d.chunks;
+        loadStatus();
+    } catch (e) {
+        el.textContent = "Error: " + e.message;
+    }
+}
+// Init
+loadStatus();
+</script>
+</body>
+</html>

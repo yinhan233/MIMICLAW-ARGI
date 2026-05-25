@@ -1,15 +1,15 @@
 #include "memory_store.h"
 #include "mimi_config.h"
 
+#include "esp_log.h"
 #include <stdio.h>
 #include <string.h>
-#include <time.h>
 #include <sys/stat.h>
-#include "esp_log.h"
+#include <time.h>
 
-static const char *TAG = "memory";
+static const char* TAG = "memory";
 
-static void get_date_str(char *buf, size_t size, int days_ago)
+static void get_date_str(char* buf, size_t size, int days_ago)
 {
     time_t now;
     time(&now);
@@ -27,9 +27,9 @@ esp_err_t memory_store_init(void)
     return ESP_OK;
 }
 
-esp_err_t memory_read_long_term(char *buf, size_t size)
+esp_err_t memory_read_long_term(char* buf, size_t size)
 {
-    FILE *f = fopen(MIMI_MEMORY_FILE, "r");
+    FILE* f = fopen(MIMI_MEMORY_FILE, "r");
     if (!f) {
         buf[0] = '\0';
         return ESP_ERR_NOT_FOUND;
@@ -41,9 +41,9 @@ esp_err_t memory_read_long_term(char *buf, size_t size)
     return ESP_OK;
 }
 
-esp_err_t memory_write_long_term(const char *content)
+esp_err_t memory_write_long_term(const char* content)
 {
-    FILE *f = fopen(MIMI_MEMORY_FILE, "w");
+    FILE* f = fopen(MIMI_MEMORY_FILE, "w");
     if (!f) {
         ESP_LOGE(TAG, "Cannot write %s", MIMI_MEMORY_FILE);
         return ESP_FAIL;
@@ -54,7 +54,7 @@ esp_err_t memory_write_long_term(const char *content)
     return ESP_OK;
 }
 
-esp_err_t memory_append_today(const char *note)
+esp_err_t memory_append_today(const char* note)
 {
     char date_str[16];
     get_date_str(date_str, sizeof(date_str), 0);
@@ -62,7 +62,7 @@ esp_err_t memory_append_today(const char *note)
     char path[64];
     snprintf(path, sizeof(path), "%s/%s.md", MIMI_SPIFFS_MEMORY_DIR, date_str);
 
-    FILE *f = fopen(path, "a");
+    FILE* f = fopen(path, "a");
     if (!f) {
         /* Try creating — if file doesn't exist yet, write header */
         f = fopen(path, "w");
@@ -78,7 +78,7 @@ esp_err_t memory_append_today(const char *note)
     return ESP_OK;
 }
 
-esp_err_t memory_read_recent(char *buf, size_t size, int days)
+esp_err_t memory_read_recent(char* buf, size_t size, int days)
 {
     size_t offset = 0;
     buf[0] = '\0';
@@ -90,8 +90,9 @@ esp_err_t memory_read_recent(char *buf, size_t size, int days)
         char path[64];
         snprintf(path, sizeof(path), "%s/%s.md", MIMI_SPIFFS_MEMORY_DIR, date_str);
 
-        FILE *f = fopen(path, "r");
-        if (!f) continue;
+        FILE* f = fopen(path, "r");
+        if (!f)
+            continue;
 
         if (offset > 0 && offset < size - 4) {
             offset += snprintf(buf + offset, size - offset, "\n---\n");

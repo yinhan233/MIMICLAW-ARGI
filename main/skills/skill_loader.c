@@ -1,12 +1,12 @@
 #include "skills/skill_loader.h"
 #include "mimi_config.h"
 
+#include "esp_log.h"
+#include <dirent.h>
 #include <stdio.h>
 #include <string.h>
-#include <dirent.h>
-#include "esp_log.h"
 
-static const char *TAG = "skills";
+static const char* TAG = "skills";
 
 /*
  * Skills are stored as markdown files in spiffs_data/skills/
@@ -17,19 +17,18 @@ esp_err_t skill_loader_init(void)
 {
     ESP_LOGI(TAG, "Initializing skills system");
 
-    DIR *dir = opendir(MIMI_SPIFFS_BASE);
+    DIR* dir = opendir(MIMI_SPIFFS_BASE);
     if (!dir) {
         ESP_LOGW(TAG, "Cannot open SPIFFS — skills may not be available");
         return ESP_OK;
     }
 
     int count = 0;
-    struct dirent *ent;
+    struct dirent* ent;
     while ((ent = readdir(dir)) != NULL) {
-        const char *name = ent->d_name;
+        const char* name = ent->d_name;
         size_t len = strlen(name);
-        if (strncmp(name, "skills/", 7) == 0 && len > 10 &&
-            strcmp(name + len - 3, ".md") == 0) {
+        if (strncmp(name, "skills/", 7) == 0 && len > 10 && strcmp(name + len - 3, ".md") == 0) {
             count++;
         }
     }
@@ -45,9 +44,9 @@ esp_err_t skill_loader_init(void)
  * Parse first line as title: expects "# Title".
  * Writes the title (without "# " prefix) into out.
  */
-static void extract_title(const char *line, size_t len, char *out, size_t out_size)
+static void extract_title(const char* line, size_t len, char* out, size_t out_size)
 {
-    const char *start = line;
+    const char* start = line;
     if (len >= 2 && line[0] == '#' && line[1] == ' ') {
         start = line + 2;
         len -= 2;
@@ -66,7 +65,7 @@ static void extract_title(const char *line, size_t len, char *out, size_t out_si
 /**
  * Extract description: text between the first line and the first blank line.
  */
-static void extract_description(FILE *f, char *out, size_t out_size)
+static void extract_description(FILE* f, char* out, size_t out_size)
 {
     size_t off = 0;
     char line[256];
@@ -75,13 +74,13 @@ static void extract_description(FILE *f, char *out, size_t out_size)
         size_t len = strlen(line);
 
         /* Stop at blank line or section header */
-        if (len == 0 || (len == 1 && line[0] == '\n') ||
-            (len >= 2 && line[0] == '#' && line[1] == '#')) {
+        if (len == 0 || (len == 1 && line[0] == '\n') || (len >= 2 && line[0] == '#' && line[1] == '#')) {
             break;
         }
 
         /* Skip leading blank lines */
-        if (off == 0 && line[0] == '\n') continue;
+        if (off == 0 && line[0] == '\n')
+            continue;
 
         /* Trim trailing newline for concatenation */
         if (line[len - 1] == '\n') {
@@ -94,13 +93,14 @@ static void extract_description(FILE *f, char *out, size_t out_size)
     }
 
     /* Trim trailing space */
-    while (off > 0 && out[off - 1] == ' ') off--;
+    while (off > 0 && out[off - 1] == ' ')
+        off--;
     out[off] = '\0';
 }
 
-size_t skill_loader_build_summary(char *buf, size_t size)
+size_t skill_loader_build_summary(char* buf, size_t size)
 {
-    DIR *dir = opendir(MIMI_SPIFFS_BASE);
+    DIR* dir = opendir(MIMI_SPIFFS_BASE);
     if (!dir) {
         ESP_LOGW(TAG, "Cannot open SPIFFS for skill enumeration");
         buf[0] = '\0';
@@ -108,28 +108,32 @@ size_t skill_loader_build_summary(char *buf, size_t size)
     }
 
     size_t off = 0;
-    struct dirent *ent;
+    struct dirent* ent;
     /* SPIFFS readdir returns filenames relative to the mount point (e.g. "skills/weather.md").
        We match entries that start with "skills/" and end with ".md". */
-    const char *skills_subdir = "skills/";
+    const char* skills_subdir = "skills/";
     const size_t subdir_len = strlen(skills_subdir);
 
     while ((ent = readdir(dir)) != NULL && off < size - 1) {
-        const char *name = ent->d_name;
+        const char* name = ent->d_name;
 
         /* Match files under skills/ with .md extension */
-        if (strncmp(name, skills_subdir, subdir_len) != 0) continue;
+        if (strncmp(name, skills_subdir, subdir_len) != 0)
+            continue;
 
         size_t name_len = strlen(name);
-        if (name_len < subdir_len + 4) continue;  /* at least "skills/x.md" */
-        if (strcmp(name + name_len - 3, ".md") != 0) continue;
+        if (name_len < subdir_len + 4)
+            continue; /* at least "skills/x.md" */
+        if (strcmp(name + name_len - 3, ".md") != 0)
+            continue;
 
         /* Build full path */
         char full_path[296];
         snprintf(full_path, sizeof(full_path), "%s/%s", MIMI_SPIFFS_BASE, name);
 
-        FILE *f = fopen(full_path, "r");
-        if (!f) continue;
+        FILE* f = fopen(full_path, "r");
+        if (!f)
+            continue;
 
         /* Read first line for title */
         char first_line[128];

@@ -20,12 +20,14 @@
 #ifndef MIMI_SECRET_FEISHU_APP_SECRET
 #define MIMI_SECRET_FEISHU_APP_SECRET "JeNSgNYk52UmX9KTluQHTe2D67rZckyN"
 #endif
-
+#ifndef MIMI_KNOWLEDGE_SERVER_URL
+#define MIMI_KNOWLEDGE_SERVER_URL "http://192.168.1.108:8000/query"
+#endif
 #ifndef MIMI_SECRET_API_KEY
-#define MIMI_SECRET_API_KEY "sk-534a5d4bb0da4386a8b72ded946daecf"
+#define MIMI_SECRET_API_KEY "sk-8b3fce4bb4f642c8827757aa902042d1"
 #endif
 #ifndef MIMI_SECRET_MODEL
-#define MIMI_SECRET_MODEL "deepseek-chat"
+#define MIMI_SECRET_MODEL "deepseek-v4-flash"
 #endif
 #ifndef MIMI_SECRET_MODEL_PROVIDER
 #define MIMI_SECRET_MODEL_PROVIDER "openai"
@@ -57,14 +59,13 @@
 #define MIMI_SECRET_KNOWLEDGE_TOKEN ""
 #endif
 
-
 /* WiFi */
 #define MIMI_WIFI_MAX_RETRY 10
 #define MIMI_WIFI_RETRY_BASE_MS 1000
 #define MIMI_WIFI_RETRY_MAX_MS 30000
 
 #define MIMI_TG_POLL_TIMEOUT_S 30
-#define MIMI_TG_MAX_MSG_LEN 4096
+#define MIMI_TG_MAX_MSG_LEN 8192
 #define MIMI_TG_POLL_STACK (12 * 1024)
 #define MIMI_TG_POLL_PRIO 5
 #define MIMI_TG_POLL_CORE 0
@@ -92,11 +93,11 @@
 #define MIMI_TIMEZONE "CST-8"
 
 /* LLM Defaults */
-#define MIMI_LLM_DEFAULT_MODEL "deepseek-chat"
+#define MIMI_LLM_DEFAULT_MODEL "deepseek-v4-flash"
 #define MIMI_LLM_PROVIDER_DEFAULT "openai"
-#define MIMI_LLM_MAX_TOKENS 4096
+#define MIMI_LLM_MAX_TOKENS 8192
 #define MIMI_LLM_API_URL "https://api.anthropic.com/v1/messages"
-#define MIMI_OPENAI_API_URL "https://api.deepseek.com/v1/chat/completions"
+#define MIMI_OPENAI_API_URL "http://192.168.1.107:8000/v1/chat/completions"
 #define MIMI_LLM_API_VERSION "2023-06-01"
 #define MIMI_LLM_STREAM_BUF_SIZE (32 * 1024)
 #define MIMI_LLM_LOG_VERBOSE_PAYLOAD 0
@@ -166,7 +167,7 @@
 #define MIMI_NVS_KEY_KNOWLEDGE_TOKEN "knowledge_token"
 
 /* WiFi Onboarding (Captive Portal) */
-#define MIMI_ONBOARD_AP_PREFIX "MimiClaw-"
+#define MIMI_ONBOARD_AP_PREFIX "Agri"
 #define MIMI_ONBOARD_AP_PASS "" /* open network */
 #define MIMI_ONBOARD_HTTP_PORT 80
 #define MIMI_ONBOARD_DNS_STACK (4 * 1024)

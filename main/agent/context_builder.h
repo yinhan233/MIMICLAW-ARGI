@@ -10,5 +10,4 @@
  * @param buf   Output buffer (caller allocates, recommend MIMI_CONTEXT_BUF_SIZE)
  * @param size  Buffer size
  */
-esp_err_t context_build_system_prompt(char *buf, size_t size);
-
+esp_err_t context_build_system_prompt(char* buf, size_t size);

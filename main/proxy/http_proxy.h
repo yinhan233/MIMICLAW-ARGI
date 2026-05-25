@@ -17,7 +17,7 @@ bool http_proxy_is_enabled(void);
 /**
  * Save proxy host, port, and type to NVS.
  */
-esp_err_t http_proxy_set(const char *host, uint16_t port, const char *type);
+esp_err_t http_proxy_set(const char* host, uint16_t port, const char* type);
 
 /**
  * Remove proxy config from NVS.
@@ -36,13 +36,13 @@ typedef struct proxy_conn proxy_conn_t;
  *
  * Returns NULL on failure.
  */
-proxy_conn_t *proxy_conn_open(const char *host, int port, int timeout_ms);
+proxy_conn_t* proxy_conn_open(const char* host, int port, int timeout_ms);
 
 /** Write raw bytes through the TLS tunnel. Returns bytes written or -1. */
-int proxy_conn_write(proxy_conn_t *conn, const char *data, int len);
+int proxy_conn_write(proxy_conn_t* conn, const char* data, int len);
 
 /** Read raw bytes from the TLS tunnel. Returns bytes read or -1. */
-int proxy_conn_read(proxy_conn_t *conn, char *buf, int len, int timeout_ms);
+int proxy_conn_read(proxy_conn_t* conn, char* buf, int len, int timeout_ms);
 
 /** Close and free the connection. */
-void proxy_conn_close(proxy_conn_t *conn);
+void proxy_conn_close(proxy_conn_t* conn);

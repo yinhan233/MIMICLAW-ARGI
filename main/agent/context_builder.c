@@ -1,18 +1,19 @@
 #include "context_builder.h"
-#include "mimi_config.h"
 #include "memory/memory_store.h"
+#include "mimi_config.h"
 #include "skills/skill_loader.h"
 
+#include "esp_log.h"
 #include <stdio.h>
 #include <string.h>
-#include "esp_log.h"
 
-static const char *TAG = "context";
+static const char* TAG = "context";
 
-static size_t append_file(char *buf, size_t size, size_t offset, const char *path, const char *header)
+static size_t append_file(char* buf, size_t size, size_t offset, const char* path, const char* header)
 {
-    FILE *f = fopen(path, "r");
-    if (!f) return offset;
+    FILE* f = fopen(path, "r");
+    if (!f)
+        return offset;
 
     if (header && offset < size - 1) {
         offset += snprintf(buf + offset, size - offset, "\n## %s\n\n", header);
@@ -25,7 +26,7 @@ static size_t append_file(char *buf, size_t size, size_t offset, const char *pat
     return offset;
 }
 
-esp_err_t context_build_system_prompt(char *buf, size_t size)
+esp_err_t context_build_system_prompt(char* buf, size_t size)
 {
     size_t off = 0;
 

@@ -14,7 +14,7 @@ esp_err_t session_mgr_init(void);
  * @param role      "user" or "assistant"
  * @param content   Message text
  */
-esp_err_t session_append(const char *chat_id, const char *role, const char *content);
+esp_err_t session_append(const char* chat_id, const char* role, const char* content);
 
 /**
  * Load session history as a JSON array string suitable for LLM messages.
@@ -26,12 +26,12 @@ esp_err_t session_append(const char *chat_id, const char *role, const char *cont
  * @param size      Buffer size
  * @param max_msgs  Maximum number of messages to return
  */
-esp_err_t session_get_history_json(const char *chat_id, char *buf, size_t size, int max_msgs);
+esp_err_t session_get_history_json(const char* chat_id, char* buf, size_t size, int max_msgs);
 
 /**
  * Clear a session (delete the file).
  */
-esp_err_t session_clear(const char *chat_id);
+esp_err_t session_clear(const char* chat_id);
 
 /**
  * List all session files (prints to log).

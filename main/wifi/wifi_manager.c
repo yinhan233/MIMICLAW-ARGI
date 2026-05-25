@@ -1,15 +1,15 @@
 #include "wifi_manager.h"
 #include "mimi_config.h"
 
-#include <string.h>
-#include <inttypes.h>
 #include "esp_log.h"
-#include "esp_wifi.h"
 #include "esp_netif.h"
-#include "nvs_flash.h"
+#include "esp_wifi.h"
 #include "nvs.h"
+#include "nvs_flash.h"
+#include <inttypes.h>
+#include <string.h>
 
-static const char *TAG = "wifi";
+static const char* TAG = "wifi";
 
 static EventGroupHandle_t s_wifi_event_group;
 static int s_retry_count = 0;
@@ -17,31 +17,42 @@ static char s_ip_str[16] = "0.0.0.0";
 static bool s_connected = false;
 static bool s_reconnect_enabled = true;
 
-static const char *wifi_reason_to_str(wifi_err_reason_t reason)
+static const char* wifi_reason_to_str(wifi_err_reason_t reason)
 {
     switch (reason) {
-    case WIFI_REASON_AUTH_EXPIRE: return "AUTH_EXPIRE";
-    case WIFI_REASON_AUTH_FAIL: return "AUTH_FAIL";
-    case WIFI_REASON_ASSOC_EXPIRE: return "ASSOC_EXPIRE";
-    case WIFI_REASON_ASSOC_FAIL: return "ASSOC_FAIL";
-    case WIFI_REASON_HANDSHAKE_TIMEOUT: return "HANDSHAKE_TIMEOUT";
-    case WIFI_REASON_NO_AP_FOUND: return "NO_AP_FOUND";
-    case WIFI_REASON_BEACON_TIMEOUT: return "BEACON_TIMEOUT";
-    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT: return "4WAY_HANDSHAKE_TIMEOUT";
-    case WIFI_REASON_MIC_FAILURE: return "MIC_FAILURE";
-    case WIFI_REASON_CONNECTION_FAIL: return "CONNECTION_FAIL";
-    default: return "UNKNOWN";
+    case WIFI_REASON_AUTH_EXPIRE:
+        return "AUTH_EXPIRE";
+    case WIFI_REASON_AUTH_FAIL:
+        return "AUTH_FAIL";
+    case WIFI_REASON_ASSOC_EXPIRE:
+        return "ASSOC_EXPIRE";
+    case WIFI_REASON_ASSOC_FAIL:
+        return "ASSOC_FAIL";
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:
+        return "HANDSHAKE_TIMEOUT";
+    case WIFI_REASON_NO_AP_FOUND:
+        return "NO_AP_FOUND";
+    case WIFI_REASON_BEACON_TIMEOUT:
+        return "BEACON_TIMEOUT";
+    case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+        return "4WAY_HANDSHAKE_TIMEOUT";
+    case WIFI_REASON_MIC_FAILURE:
+        return "MIC_FAILURE";
+    case WIFI_REASON_CONNECTION_FAIL:
+        return "CONNECTION_FAIL";
+    default:
+        return "UNKNOWN";
     }
 }
 
-static void event_handler(void *arg, esp_event_base_t event_base,
-                          int32_t event_id, void *event_data)
+static void event_handler(void* arg, esp_event_base_t event_base,
+    int32_t event_id, void* event_data)
 {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         s_connected = false;
-        wifi_event_sta_disconnected_t *disc = (wifi_event_sta_disconnected_t *)event_data;
+        wifi_event_sta_disconnected_t* disc = (wifi_event_sta_disconnected_t*)event_data;
         if (disc) {
             ESP_LOGW(TAG, "Disconnected (reason=%d:%s)", disc->reason, wifi_reason_to_str(disc->reason));
         }
@@ -52,7 +63,7 @@ static void event_handler(void *arg, esp_event_base_t event_base,
                 delay_ms = MIMI_WIFI_RETRY_MAX_MS;
             }
             ESP_LOGW(TAG, "Disconnected, retry %d/%d in %" PRIu32 "ms",
-                     s_retry_count + 1, MIMI_WIFI_MAX_RETRY, delay_ms);
+                s_retry_count + 1, MIMI_WIFI_MAX_RETRY, delay_ms);
             vTaskDelay(pdMS_TO_TICKS(delay_ms));
             esp_wifi_connect();
             s_retry_count++;
@@ -61,7 +72,7 @@ static void event_handler(void *arg, esp_event_base_t event_base,
             xEventGroupSetBits(s_wifi_event_group, WIFI_FAIL_BIT);
         }
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
-        ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
+        ip_event_got_ip_t* event = (ip_event_got_ip_t*)event_data;
         snprintf(s_ip_str, sizeof(s_ip_str), IPSTR, IP2STR(&event->ip_info.ip));
         ESP_LOGI(TAG, "Connected! IP: %s", s_ip_str);
         s_retry_count = 0;
@@ -92,16 +103,16 @@ esp_err_t wifi_manager_init(void)
 
 esp_err_t wifi_manager_start(void)
 {
-    wifi_config_t wifi_cfg = {0};
+    wifi_config_t wifi_cfg = { 0 };
     bool found = false;
 
     /* NVS overrides take highest priority (set via CLI) */
     nvs_handle_t nvs;
     if (nvs_open(MIMI_NVS_WIFI, NVS_READONLY, &nvs) == ESP_OK) {
         size_t len = sizeof(wifi_cfg.sta.ssid);
-        if (nvs_get_str(nvs, MIMI_NVS_KEY_SSID, (char *)wifi_cfg.sta.ssid, &len) == ESP_OK) {
+        if (nvs_get_str(nvs, MIMI_NVS_KEY_SSID, (char*)wifi_cfg.sta.ssid, &len) == ESP_OK) {
             len = sizeof(wifi_cfg.sta.password);
-            nvs_get_str(nvs, MIMI_NVS_KEY_PASS, (char *)wifi_cfg.sta.password, &len);
+            nvs_get_str(nvs, MIMI_NVS_KEY_PASS, (char*)wifi_cfg.sta.password, &len);
             found = true;
         }
         nvs_close(nvs);
@@ -110,8 +121,8 @@ esp_err_t wifi_manager_start(void)
     /* Fall back to build-time secrets */
     if (!found) {
         if (MIMI_SECRET_WIFI_SSID[0] != '\0') {
-            strncpy((char *)wifi_cfg.sta.ssid, MIMI_SECRET_WIFI_SSID, sizeof(wifi_cfg.sta.ssid) - 1);
-            strncpy((char *)wifi_cfg.sta.password, MIMI_SECRET_WIFI_PASS, sizeof(wifi_cfg.sta.password) - 1);
+            strncpy((char*)wifi_cfg.sta.ssid, MIMI_SECRET_WIFI_SSID, sizeof(wifi_cfg.sta.ssid) - 1);
+            strncpy((char*)wifi_cfg.sta.password, MIMI_SECRET_WIFI_PASS, sizeof(wifi_cfg.sta.password) - 1);
             found = true;
         }
     }
@@ -149,12 +160,12 @@ bool wifi_manager_is_connected(void)
     return s_connected;
 }
 
-const char *wifi_manager_get_ip(void)
+const char* wifi_manager_get_ip(void)
 {
     return s_ip_str;
 }
 
-esp_err_t wifi_manager_set_credentials(const char *ssid, const char *password)
+esp_err_t wifi_manager_set_credentials(const char* ssid, const char* password)
 {
     nvs_handle_t nvs;
     ESP_ERROR_CHECK(nvs_open(MIMI_NVS_WIFI, NVS_READWRITE, &nvs));
@@ -209,7 +220,7 @@ void wifi_manager_scan_and_print(void)
         return;
     }
 
-    wifi_ap_record_t *ap_list = calloc(ap_count, sizeof(wifi_ap_record_t));
+    wifi_ap_record_t* ap_list = calloc(ap_count, sizeof(wifi_ap_record_t));
     if (!ap_list) {
         ESP_LOGE(TAG, "Out of memory for AP list");
         return;
@@ -225,9 +236,9 @@ void wifi_manager_scan_and_print(void)
 
     ESP_LOGI(TAG, "Found %u APs:", ap_max);
     for (uint16_t i = 0; i < ap_max; i++) {
-        const wifi_ap_record_t *ap = &ap_list[i];
+        const wifi_ap_record_t* ap = &ap_list[i];
         ESP_LOGI(TAG, "  [%u] SSID=%s RSSI=%d CH=%d Auth=%d",
-                 i + 1, (const char *)ap->ssid, ap->rssi, ap->primary, ap->authmode);
+            i + 1, (const char*)ap->ssid, ap->rssi, ap->primary, ap->authmode);
     }
 
     free(ap_list);
@@ -239,15 +250,17 @@ bool wifi_manager_has_credentials(void)
     /* Check NVS first */
     nvs_handle_t nvs;
     if (nvs_open(MIMI_NVS_WIFI, NVS_READONLY, &nvs) == ESP_OK) {
-        char ssid[33] = {0};
+        char ssid[33] = { 0 };
         size_t len = sizeof(ssid);
         esp_err_t err = nvs_get_str(nvs, MIMI_NVS_KEY_SSID, ssid, &len);
         nvs_close(nvs);
-        if (err == ESP_OK && ssid[0] != '\0') return true;
+        if (err == ESP_OK && ssid[0] != '\0')
+            return true;
     }
 
     /* Fall back to build-time secrets */
-    if (MIMI_SECRET_WIFI_SSID[0] != '\0') return true;
+    if (MIMI_SECRET_WIFI_SSID[0] != '\0')
+        return true;
 
     return false;
 }

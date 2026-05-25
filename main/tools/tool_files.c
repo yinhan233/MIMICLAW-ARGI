@@ -1,53 +1,57 @@
 #include "tools/tool_files.h"
 #include "mimi_config.h"
 
+#include "cJSON.h"
+#include "esp_log.h"
+#include <dirent.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <dirent.h>
 #include <sys/stat.h>
-#include "esp_log.h"
-#include "cJSON.h"
 
-static const char *TAG = "tool_files";
+static const char* TAG = "tool_files";
 
 #define MAX_FILE_SIZE (32 * 1024)
 
 /**
  * Validate that a path starts with MIMI_SPIFFS_BASE and contains no ".." traversal.
  */
-static bool validate_path(const char *path)
+static bool validate_path(const char* path)
 {
-    if (!path) return false;
+    if (!path)
+        return false;
     size_t base_len = strlen(MIMI_SPIFFS_BASE);
-    if (strncmp(path, MIMI_SPIFFS_BASE, base_len) != 0) return false;
+    if (strncmp(path, MIMI_SPIFFS_BASE, base_len) != 0)
+        return false;
     /* Require a path separator after the base (unless base ends with '/') */
     if (base_len > 0 && MIMI_SPIFFS_BASE[base_len - 1] != '/') {
-        if (path[base_len] != '/') return false;
+        if (path[base_len] != '/')
+            return false;
     }
-    if (strstr(path, "..") != NULL) return false;
+    if (strstr(path, "..") != NULL)
+        return false;
     return true;
 }
 
 /* ── read_file ─────────────────────────────────────────────── */
 
-esp_err_t tool_read_file_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_read_file_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
+    cJSON* root = cJSON_Parse(input_json);
     if (!root) {
         snprintf(output, output_size, "Error: invalid JSON input");
         return ESP_ERR_INVALID_ARG;
     }
 
-    const char *path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
+    const char* path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
     if (!validate_path(path)) {
         snprintf(output, output_size, "Error: path must start with %s/ and must not contain '..'", MIMI_SPIFFS_BASE);
         cJSON_Delete(root);
         return ESP_ERR_INVALID_ARG;
     }
 
-    FILE *f = fopen(path, "r");
+    FILE* f = fopen(path, "r");
     if (!f) {
         snprintf(output, output_size, "Error: file not found: %s", path);
         cJSON_Delete(root);
@@ -55,7 +59,8 @@ esp_err_t tool_read_file_execute(const char *input_json, char *output, size_t ou
     }
 
     size_t max_read = output_size - 1;
-    if (max_read > MAX_FILE_SIZE) max_read = MAX_FILE_SIZE;
+    if (max_read > MAX_FILE_SIZE)
+        max_read = MAX_FILE_SIZE;
 
     size_t n = fread(output, 1, max_read, f);
     output[n] = '\0';
@@ -68,16 +73,16 @@ esp_err_t tool_read_file_execute(const char *input_json, char *output, size_t ou
 
 /* ── write_file ────────────────────────────────────────────── */
 
-esp_err_t tool_write_file_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_write_file_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
+    cJSON* root = cJSON_Parse(input_json);
     if (!root) {
         snprintf(output, output_size, "Error: invalid JSON input");
         return ESP_ERR_INVALID_ARG;
     }
 
-    const char *path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
-    const char *content = cJSON_GetStringValue(cJSON_GetObjectItem(root, "content"));
+    const char* path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
+    const char* content = cJSON_GetStringValue(cJSON_GetObjectItem(root, "content"));
 
     if (!validate_path(path)) {
         snprintf(output, output_size, "Error: path must start with %s/ and must not contain '..'", MIMI_SPIFFS_BASE);
@@ -90,7 +95,7 @@ esp_err_t tool_write_file_execute(const char *input_json, char *output, size_t o
         return ESP_ERR_INVALID_ARG;
     }
 
-    FILE *f = fopen(path, "w");
+    FILE* f = fopen(path, "w");
     if (!f) {
         snprintf(output, output_size, "Error: cannot open file for writing: %s", path);
         cJSON_Delete(root);
@@ -115,17 +120,17 @@ esp_err_t tool_write_file_execute(const char *input_json, char *output, size_t o
 
 /* ── edit_file ─────────────────────────────────────────────── */
 
-esp_err_t tool_edit_file_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_edit_file_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
+    cJSON* root = cJSON_Parse(input_json);
     if (!root) {
         snprintf(output, output_size, "Error: invalid JSON input");
         return ESP_ERR_INVALID_ARG;
     }
 
-    const char *path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
-    const char *old_str = cJSON_GetStringValue(cJSON_GetObjectItem(root, "old_string"));
-    const char *new_str = cJSON_GetStringValue(cJSON_GetObjectItem(root, "new_string"));
+    const char* path = cJSON_GetStringValue(cJSON_GetObjectItem(root, "path"));
+    const char* old_str = cJSON_GetStringValue(cJSON_GetObjectItem(root, "old_string"));
+    const char* new_str = cJSON_GetStringValue(cJSON_GetObjectItem(root, "new_string"));
 
     if (!validate_path(path)) {
         snprintf(output, output_size, "Error: path must start with %s/ and must not contain '..'", MIMI_SPIFFS_BASE);
@@ -139,7 +144,7 @@ esp_err_t tool_edit_file_execute(const char *input_json, char *output, size_t ou
     }
 
     /* Read existing file */
-    FILE *f = fopen(path, "r");
+    FILE* f = fopen(path, "r");
     if (!f) {
         snprintf(output, output_size, "Error: file not found: %s", path);
         cJSON_Delete(root);
@@ -161,8 +166,8 @@ esp_err_t tool_edit_file_execute(const char *input_json, char *output, size_t ou
     size_t old_len = strlen(old_str);
     size_t new_len = strlen(new_str);
     size_t max_result = file_size + (new_len > old_len ? new_len - old_len : 0) + 1;
-    char *buf = malloc(file_size + 1);
-    char *result = malloc(max_result);
+    char* buf = malloc(file_size + 1);
+    char* result = malloc(max_result);
     if (!buf || !result) {
         free(buf);
         free(result);
@@ -177,7 +182,7 @@ esp_err_t tool_edit_file_execute(const char *input_json, char *output, size_t ou
     fclose(f);
 
     /* Find and replace first occurrence */
-    char *pos = strstr(buf, old_str);
+    char* pos = strstr(buf, old_str);
     if (!pos) {
         snprintf(output, output_size, "Error: old_string not found in %s", path);
         free(buf);
@@ -218,18 +223,18 @@ esp_err_t tool_edit_file_execute(const char *input_json, char *output, size_t ou
 
 /* ── list_dir ──────────────────────────────────────────────── */
 
-esp_err_t tool_list_dir_execute(const char *input_json, char *output, size_t output_size)
+esp_err_t tool_list_dir_execute(const char* input_json, char* output, size_t output_size)
 {
-    cJSON *root = cJSON_Parse(input_json);
-    const char *prefix = NULL;
+    cJSON* root = cJSON_Parse(input_json);
+    const char* prefix = NULL;
     if (root) {
-        cJSON *pfx = cJSON_GetObjectItem(root, "prefix");
+        cJSON* pfx = cJSON_GetObjectItem(root, "prefix");
         if (pfx && cJSON_IsString(pfx)) {
             prefix = pfx->valuestring;
         }
     }
 
-    DIR *dir = opendir(MIMI_SPIFFS_BASE);
+    DIR* dir = opendir(MIMI_SPIFFS_BASE);
     if (!dir) {
         snprintf(output, output_size, "Error: cannot open %s directory", MIMI_SPIFFS_BASE);
         cJSON_Delete(root);
@@ -237,7 +242,7 @@ esp_err_t tool_list_dir_execute(const char *input_json, char *output, size_t out
     }
 
     size_t off = 0;
-    struct dirent *ent;
+    struct dirent* ent;
     int count = 0;
 
     while ((ent = readdir(dir)) != NULL && off < output_size - 1) {
