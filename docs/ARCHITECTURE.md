@@ -237,8 +237,12 @@ All configuration is done exclusively through `mimi_secrets.h` at build time. Th
 | `MIMI_SECRET_PROXY_HOST`    | HTTP proxy hostname/IP (optional)       |
 | `MIMI_SECRET_PROXY_PORT`    | HTTP proxy port (optional)              |
 | `MIMI_SECRET_SEARCH_KEY`    | Brave Search API key (optional)         |
+| `MIMI_SECRET_KNOWLEDGE_URL` | Knowledge server REST endpoint          |
+| `MIMI_SECRET_KNOWLEDGE_TOKEN` | Knowledge server bearer token (optional) |
 
 NVS is still initialized (required by ESP-IDF WiFi internals) but is not used for application configuration.
+
+Knowledge server request/response contract: see `docs/KNOWLEDGE_SERVER_API.md`.
 
 ---
 
