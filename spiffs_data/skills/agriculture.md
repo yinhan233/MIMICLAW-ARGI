@@ -1,6 +1,6 @@
 # Agriculture
 
-Handle plant cultivation, greenhouse management, irrigation, fertilization, lighting, and agriculture-device decisions using local sensors, local knowledge files, and web search when needed.
+Handle plant cultivation, greenhouse management, irrigation, fertilization, lighting, and agriculture-device decisions using local sensors, server-side agriculture knowledge, and web search when needed.
 
 ## When to use
 When the user asks about:
@@ -66,19 +66,24 @@ Always read relevant sensors first to verify basic safety. **However, if the use
 - User active request logic: When user issues fan control command, complete the necessary sensor verification first, then call `tool_fan_run` with the specified seconds parameter immediately.
 
 ## Knowledge base access
-1. `/spiffs/config/agriculture/INDEX.md` — knowledge base index and structure
-2. Crop-specific files under `/spiffs/config/agriculture/crops/` (e.g., `tomato.md`)
-3. Literature notes under `/spiffs/config/agriculture/paper_notes/`
-4. If local knowledge is insufficient, use `web_search` for current agronomy sources, weather, pest outbreaks, or cultivar-specific guidance.
+1. The current project maintains agriculture knowledge primarily on the **server-side RAG** under `pyserver/config/agriculture/`.
+2. The local `/spiffs/config/agriculture/` files are compatibility copies only and may be incomplete or outdated.
+3. If local SPIFFS agriculture files are present, you may use them as a quick reference, but do not assume they are the primary or complete source of truth.
+4. When server-side knowledge or retrieved context is available, prefer that over local SPIFFS agriculture copies.
+5. If neither local reference nor retrieved context is sufficient, use `web_search` for current agronomy sources, weather, pest outbreaks, or cultivar-specific guidance.
 
 ## Literature handling
-- Raw PDF literature belongs in `/spiffs/config/agriculture/papers/`.
-- Do not rely on raw PDF binaries directly for reasoning in the current firmware.
-- For each PDF, maintain a paired text note in `/spiffs/config/agriculture/paper_notes/` containing: Title, Source, Crop/topic, Key findings, Actionable thresholds, Limits and assumptions.
-- When citing literature, prefer the paired note file, not the raw PDF.
+- In the current project, literature summaries are mainly maintained as Markdown notes on the server side for RAG indexing.
+- Do not rely on raw PDF binaries directly for reasoning on the device.
+- If a local SPIFFS note exists, treat it as a compatibility reference rather than the guaranteed latest version.
+- When citing literature, prefer structured text notes over raw PDFs.
 
 ## Response style
 - Give a clear conclusion first.
 - Then give evidence from sensors, knowledge files, or literature notes.
 - If data is missing, explicitly say what is missing and what to measure next.
 - If an action is risky, recommend manual confirmation before execution.
+
+## Project note
+- This device still has local agent abilities, memory, tools, and SPIFFS-based prompt files.
+- However, agriculture knowledge expansion is now maintained primarily on the server side instead of adding more crop files to ESP32 local storage.

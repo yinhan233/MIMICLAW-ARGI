@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能盆栽平台</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #07111f;
+        --bg-soft: rgba(12, 21, 38, 0.74);
+        --card: rgba(15, 24, 43, 0.8);
+        --card-strong: rgba(17, 28, 52, 0.92);
+        --line: rgba(118, 144, 190, 0.2);
+        --line-strong: rgba(118, 144, 190, 0.35);
+        --text: #e8f0ff;
+        --muted: #93a8cb;
+        --primary: #4f7cff;
+        --primary-strong: #2c63ff;
+        --accent: #3dd9b8;
+        --danger: #ff6b81;
+        --shadow: 0 22px 60px rgba(0, 0, 0, 0.34);
+      }
+      * { box-sizing: border-box; }
+      body {
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei";
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(79, 124, 255, 0.18), transparent 28%),
+          radial-gradient(circle at top right, rgba(61, 217, 184, 0.12), transparent 24%),
+          linear-gradient(180deg, #07111f 0%, #08111b 38%, #0a1322 100%);
+        color: var(--text);
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 40px; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; }
+      .card {
+        position: relative;
+        background: linear-gradient(180deg, rgba(18, 29, 52, 0.92), rgba(11, 18, 32, 0.92));
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0.18), transparent 55%);
+      }
+      .card:hover { border-color: var(--line-strong); transform: translateY(-1px); transition: 0.2s ease; }
+      .card h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: 0.01em; }
+      .card h3 { margin: 16px 0 10px; font-size: 14px; color: #d5e3ff; }
+      .muted { color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .hero {
+        margin-bottom: 16px;
+        padding: 22px 24px;
+        background: linear-gradient(135deg, rgba(20, 34, 63, 0.96), rgba(10, 18, 32, 0.9));
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+      }
+      .hero-title { font-size: 28px; font-weight: 800; letter-spacing: 0.01em; margin: 0; }
+      input, select, textarea {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(118, 144, 190, 0.22);
+        background: rgba(7, 14, 26, 0.82);
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      input::placeholder, textarea::placeholder { color: #6f86ab; }
+      input:focus, select:focus, textarea:focus {
+        border-color: rgba(79, 124, 255, 0.72);
+        box-shadow: 0 0 0 4px rgba(79, 124, 255, 0.14);
+        background: rgba(10, 18, 34, 0.96);
+      }
+      textarea { min-height: 90px; resize: vertical; }
+      button {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(92, 127, 221, 0.5);
+        background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+        color: #f3f7ff;
+        cursor: pointer;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+        box-shadow: 0 12px 24px rgba(44, 99, 255, 0.22);
+      }
+      button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(44, 99, 255, 0.28); }
+      button.secondary {
+        background: rgba(10, 18, 32, 0.9);
+        border-color: var(--line);
+        box-shadow: none;
+      }
+      button.secondary:hover { border-color: var(--line-strong); }
+      button.danger {
+        background: linear-gradient(135deg, #b12845, #861f35);
+        border-color: rgba(255, 118, 142, 0.4);
+        box-shadow: 0 12px 24px rgba(177, 40, 69, 0.24);
+      }
+      button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(10, 18, 32, 0.8);
+        border: 1px solid var(--line);
+        color: #c4d4f0;
+        font-size: 12px;
+      }
+      .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .table { width: 100%; border-collapse: collapse; overflow: hidden; }
+      .table th, .table td { border-bottom: 1px solid rgba(118, 144, 190, 0.14); padding: 10px 8px; text-align: left; font-size: 13px; }
+      .table th { color: #9bb0d0; font-weight: 600; background: rgba(255,255,255,0.02); }
+      .table tbody tr:hover { background: rgba(79, 124, 255, 0.06); }
+      .hidden { display: none; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New"; }
+      .ok { color: #82f3b8; }
+      .warn { color: #ffd76b; }
+      .err { color: #ff9dad; }
+      #authArea, #appArea { margin-top: 16px; }
+      #logsBox, #ragBox, #llmList {
+        background: linear-gradient(180deg, rgba(7, 14, 26, 0.94), rgba(10, 19, 34, 0.94)) !important;
+        border: 1px solid rgba(118, 144, 190, 0.16) !important;
+        border-radius: 16px !important;
+        padding: 12px !important;
+      }
+      @media (max-width: 768px) {
+        .wrap { padding: 14px 12px 28px; }
+        .hero { padding: 18px; border-radius: 20px; }
+        .hero-title { font-size: 22px; }
+        .hero-subtitle { font-size: 13px; }
+        .row { flex-direction: column; gap: 12px; }
+        .grid2, .grid3 { grid-template-columns: 1fr; }
+        .card { padding: 14px; border-radius: 18px; }
+        .card h2 { font-size: 16px; }
+        input, select, textarea, button { font-size: 16px; padding: 11px 12px; }
+        .table th, .table td { font-size: 12px; padding: 6px 4px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hero">
+        <div class="row" style="align-items:flex-start; justify-content: space-between;">
+          <div>
+            <div class="pill" style="margin-bottom: 12px;">比赛演示版后台</div>
+            <div class="hero-title">智能盆栽平台</div>
+          </div>
+          <div class="toolbar">
+            <span id="who" class="pill">未登录</span>
+            <button id="btnLogout" class="secondary hidden" onclick="logout()">退出</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authArea" class="row" style="margin-top: 14px;">
+        <div class="card" style="flex: 1 1 360px;">
+          <h2>登录</h2>
+          <div class="grid2">
+            <div>
+              <div class="muted">账号</div>
+              <input id="loginAccount" placeholder="用户名或邮箱" />
+            </div>
+            <div>
+              <div class="muted">密码</div>
+              <input id="loginPassword" type="password" placeholder="密码" />
+            </div>
+          </div>
+          <div class="toolbar" style="margin-top: 10px;">
+            <button onclick="login()">登录</button>
+            <span id="loginMsg" class="muted"></span>
+          </div>
+        </div>
+
+        <div class="card" style="flex: 1 1 360px;">
+          <h2>注册</h2>
+          <div class="grid2">
+            <div>
+              <div class="muted">用户名</div>
+              <input id="regUsername" placeholder="zhangsan" />
+            </div>
+            <div>
+              <div class="muted">邮箱</div>
+              <input id="regEmail" placeholder="zhangsan@example.com" />
+            </div>
+          </div>
+          <div class="grid2" style="margin-top: 10px;">
+            <div>
+              <div class="muted">密码</div>
+              <input id="regPassword" type="password" placeholder="12345678" />
+            </div>
+            <div>
+              <div class="muted">昵称</div>
+              <input id="regDisplay" placeholder="张三" />
+            </div>
+          </div>
+          <div class="toolbar" style="margin-top: 10px;">
+            <button onclick="register()">注册</button>
+            <span id="regMsg" class="muted"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="appArea" class="hidden" style="margin-top: 14px;">
+        <div class="row">
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>设备管理</h2>
+            <div class="toolbar">
+              <button onclick="loadDevices()">刷新</button>
+              <button class="secondary" onclick="loadCrops()">刷新作物</button>
+              <span id="devicesMsg" class="muted"></span>
+            </div>
+            <div style="margin-top: 10px; overflow:auto;">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>设备ID</th>
+                    <th>名称</th>
+                    <th>MAC</th>
+                    <th>在线</th>
+                    <th>作物/阶段</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="devicesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>绑定设备</h2>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">设备ID</div>
+                <input id="bindDeviceId" placeholder="dev_..." />
+              </div>
+              <div>
+                <div class="muted">MAC</div>
+                <input id="bindMac" placeholder="24:6F:28:AA:BB:CC" />
+              </div>
+            </div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">设备名称</div>
+                <input id="bindName" placeholder="阳台番茄盆栽" />
+              </div>
+              <div>
+                <button style="width:100%;" onclick="bindDevice()">绑定</button>
+              </div>
+            </div>
+            <div id="bindMsg" class="muted" style="margin-top: 8px;"></div>
+
+            <h3 style="margin-top: 14px;">模拟注册</h3>
+            <div class="muted">无实物演示用</div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">MAC</div>
+                <input id="regDevMac" placeholder="24:6F:28:AA:BB:CC" />
+              </div>
+              <div>
+                <div class="muted">能力</div>
+                <input id="regDevCaps" placeholder='ws2812,light_sensor' />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button class="secondary" onclick="registerDevice()">设备注册</button>
+              <span id="regDevMsg" class="muted"></span>
+            </div>
+            <div class="muted">设备ID/设备令牌会保存在下方“当前选中设备”区域。</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>当前选中设备</h2>
+            <div class="grid2">
+              <div>
+                <div class="muted">设备ID</div>
+                <input id="curDeviceId" class="mono" placeholder="点击列表选择" />
+              </div>
+              <div>
+                <div class="muted">设备令牌</div>
+                <input id="curDeviceToken" class="mono" placeholder="模拟注册后填入" />
+              </div>
+            </div>
+
+            <h3>作物配置</h3>
+            <div class="grid3">
+              <div>
+                <div class="muted">作物</div>
+                <select id="cropCode"></select>
+              </div>
+              <div>
+                <div class="muted">阶段</div>
+                <select id="stageCode">
+                  <option value="seedling">苗期</option>
+                  <option value="vegetative">营养生长期</option>
+                  <option value="flowering">开花期</option>
+                  <option value="fruiting">结果期</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">昵称</div>
+                <input id="plantNick" placeholder="小番茄1号" />
+              </div>
+            </div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">光照下限(lux)</div>
+                <input id="lightMinLux" placeholder="30000" />
+              </div>
+              <div>
+                <div class="muted">温度上限(℃)</div>
+                <input id="tempMaxC" placeholder="35" />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="saveProfile()">保存</button>
+              <button class="secondary" onclick="loadLatestTelemetry()">最新遥测</button>
+              <span id="profileMsg" class="muted"></span>
+            </div>
+
+            <h3>遥测上报</h3>
+            <div class="grid3">
+              <div>
+                <div class="muted">MAC</div>
+                <input id="teleMac" placeholder="24:6F:28:AA:BB:CC" />
+              </div>
+              <div>
+                <div class="muted">光照(lux)</div>
+                <input id="teleLux" placeholder="66" />
+              </div>
+              <div>
+                <div class="muted">土壤湿度(%)</div>
+                <input id="teleSoil" placeholder="45" />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="uploadTelemetry()">上报</button>
+              <button class="secondary" onclick="evaluateAgent()">推理</button>
+              <button class="secondary" onclick="pullCommands()">拉取命令</button>
+              <span id="teleMsg" class="muted"></span>
+            </div>
+          </div>
+
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>日志与命令</h2>
+            <div class="toolbar">
+              <button class="secondary" onclick="loadLogs('telemetry')">遥测日志</button>
+              <button class="secondary" onclick="loadLogs('agent')">推理日志</button>
+              <button class="secondary" onclick="loadLogs('command')">命令日志</button>
+              <button class="secondary" onclick="loadConversations()">会话列表</button>
+            </div>
+            <div id="logsBox" class="mono" style="margin-top: 10px; white-space: pre-wrap; font-size: 12px; background:#0b1220; border:1px solid #223046; border-radius: 10px; padding: 10px; min-height: 220px;"></div>
+
+            <h3>下发命令</h3>
+            <div class="grid2">
+              <div>
+                <div class="muted">命令类型</div>
+                <select id="cmdType">
+                  <option value="led_control">补光灯控制（led_control）</option>
+                  <option value="fan_run">风扇运行（fan_run）</option>
+                  <option value="water_pump_run">水泵运行（water_pump_run）</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">参数(JSON)</div>
+                <input id="cmdPayload" class="mono" value='{"index":255,"r":255,"g":180,"b":120}' />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="sendManualCommand()">下发</button>
+              <span id="cmdMsg" class="muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>LLM 配置</h2>
+            <div class="muted">配置此账号使用的模型、API地址和密钥</div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">Provider</div>
+                <input id="llmProvider" placeholder="openai_compatible" value="openai_compatible" />
+              </div>
+              <div>
+                <div class="muted">Base URL</div>
+                <input id="llmBaseUrl" placeholder="https://api.deepseek.com/chat/completions" value="https://api.deepseek.com/chat/completions" />
+              </div>
+            </div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">API Key</div>
+                <input id="llmApiKey" type="password" placeholder="sk-..." />
+              </div>
+              <div>
+                <div class="muted">Model</div>
+                <input id="llmModel" placeholder="deepseek-v4-flash" value="deepseek-v4-flash" />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="saveLlmConfig()">保存</button>
+              <button class="secondary" onclick="loadLlmConfigs()">刷新</button>
+              <span id="llmMsg" class="muted"></span>
+            </div>
+            <div id="llmList" class="mono" style="margin-top: 10px; white-space: pre-wrap; font-size: 12px; color: #9fb2d9;"></div>
+          </div>
+
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>RAG 状态</h2>
+            <div class="toolbar">
+              <button class="secondary" onclick="openRagSettings()">打开设置页</button>
+              <button class="secondary" onclick="ragReindex()">重建索引</button>
+              <span id="ragMsg" class="muted"></span>
+            </div>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">问题</div>
+                <input id="ragQueryText" placeholder="番茄开花期光照阈值" />
+              </div>
+              <div>
+                <div class="muted">条数</div>
+                <input id="ragLimit" value="3" />
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="ragQuery()">检索</button>
+            </div>
+            <div id="ragBox" class="mono" style="margin-top: 10px; white-space: pre-wrap; font-size: 12px; background:#0b1220; border:1px solid #223046; border-radius: 10px; padding: 10px; min-height: 180px;"></div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <div class="card" style="flex: 1 1 520px;">
+            <h2>批量配置</h2>
+            <div class="grid2" style="margin-top: 10px;">
+              <div>
+                <div class="muted">目标类型</div>
+                <select id="batchTargetType">
+                  <option value="devices">设备</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">设备ID</div>
+                <input id="batchDeviceIds" class="mono" placeholder="dev1,dev2" />
+              </div>
+            </div>
+            <div class="grid3" style="margin-top: 10px;">
+              <div>
+                <div class="muted">自动补光</div>
+                <select id="batchLight">
+                  <option value="">不修改</option>
+                  <option value="true">开启</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">自动浇水</div>
+                <select id="batchWater">
+                  <option value="">不修改</option>
+                  <option value="true">开启</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+              <div>
+                <div class="muted">自动施肥</div>
+                <select id="batchFert">
+                  <option value="">不修改</option>
+                  <option value="true">开启</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar" style="margin-top: 10px;">
+              <button onclick="batchConfig()">执行</button>
+              <span id="batchMsg" class="muted"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = location.origin;
+      const store = {
+        get token() { return localStorage.getItem("agri_token") || ""; },
+        set token(v) { localStorage.setItem("agri_token", v || ""); },
+        get me() { try { return JSON.parse(localStorage.getItem("agri_me")||"null"); } catch { return null; } },
+        set me(v) { localStorage.setItem("agri_me", JSON.stringify(v||null)); },
+      };
+
+      function headersAuth(extra={}) {
+        const h = Object.assign({"Content-Type":"application/json"}, extra);
+        if (store.token) h["Authorization"] = `Bearer ${store.token}`;
+        return h;
+      }
+
+      async function apiFetch(path, opt={}) {
+        const res = await fetch(`${API}${path}`, opt);
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+        if (!res.ok) {
+          const msg = data && (data.detail || data.message) ? (data.detail || data.message) : `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      function setMsg(id, s, cls="muted") {
+        const el = document.getElementById(id);
+        el.className = cls;
+        el.textContent = s || "";
+      }
+
+      function showApp() {
+        document.getElementById("authArea").classList.add("hidden");
+        document.getElementById("appArea").classList.remove("hidden");
+        document.getElementById("btnLogout").classList.remove("hidden");
+        const me = store.me;
+        document.getElementById("who").textContent = me ? `已登录：${me.display_name || me.username}` : "已登录";
+      }
+
+      function showAuth() {
+        document.getElementById("authArea").classList.remove("hidden");
+        document.getElementById("appArea").classList.add("hidden");
+        document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("who").textContent = "未登录";
+      }
+
+      async function register() {
+        setMsg("regMsg", "注册中...");
+        try {
+          const body = {
+            username: document.getElementById("regUsername").value.trim(),
+            email: document.getElementById("regEmail").value.trim(),
+            password: document.getElementById("regPassword").value,
+            display_name: document.getElementById("regDisplay").value.trim()
+          };
+          const data = await apiFetch("/api/v1/auth/register", { method:"POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+          setMsg("regMsg", `注册成功：${data.username}`, "ok");
+        } catch (e) {
+          setMsg("regMsg", `注册失败：${e.message}`, "err");
+        }
+      }
+
+      async function login() {
+        setMsg("loginMsg", "登录中...");
+        try {
+          const body = {
+            account: document.getElementById("loginAccount").value.trim(),
+            password: document.getElementById("loginPassword").value
+          };
+          const data = await apiFetch("/api/v1/auth/login", { method:"POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+          store.token = data.access_token;
+          store.me = data.user;
+          setMsg("loginMsg", "登录成功", "ok");
+          showApp();
+          await initAfterLogin();
+        } catch (e) {
+          setMsg("loginMsg", `登录失败：${e.message}`, "err");
+        }
+      }
+
+      function logout() {
+        store.token = "";
+        store.me = null;
+        showAuth();
+      }
+
+      async function initAfterLogin() {
+        await loadCrops();
+        await loadDevices();
+        await loadLlmConfigs();
+      }
+
+      function stageLabel(code) {
+        const m = {
+          seedling: "苗期",
+          vegetative: "营养生长期",
+          flowering: "开花期",
+          fruiting: "结果期"
+        };
+        return m[code] || code || "";
+      }
+
+      function onlineLabel(code) {
+        const m = { online: "在线", offline: "离线" };
+        return m[code] || code || "";
+      }
+
+      function selectDevice(deviceId, mac) {
+        document.getElementById("curDeviceId").value = deviceId;
+        document.getElementById("teleMac").value = mac || "";
+        setMsg("profileMsg", "");
+        setMsg("teleMsg", "");
+        setMsg("cmdMsg", "");
+        document.getElementById("logsBox").textContent = "";
+      }
+
+      async function loadDevices() {
+        setMsg("devicesMsg", "加载中...");
+        try {
+          const data = await apiFetch("/api/v1/devices", { headers: headersAuth() });
+          const tbody = document.getElementById("devicesTbody");
+          tbody.innerHTML = "";
+          for (const item of data.items || []) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td class="mono">${item.device_id}</td>
+              <td>${item.name || ""}</td>
+              <td class="mono">${item.mac_address || ""}</td>
+              <td>${onlineLabel(item.online_status)}</td>
+              <td>${(item.crop_code||"") + "/" + stageLabel(item.stage_code)}</td>
+              <td><button class="secondary" onclick="selectDevice('${item.device_id}','${item.mac_address||""}')">选择</button></td>
+            `;
+            tbody.appendChild(tr);
+          }
+          setMsg("devicesMsg", `设备数：${(data.items||[]).length}`, "ok");
+          const ids = (data.items||[]).map(x => x.device_id).join(",");
+          document.getElementById("batchDeviceIds").value = ids;
+        } catch (e) {
+          setMsg("devicesMsg", `加载失败：${e.message}`, "err");
+        }
+      }
+
+      async function registerDevice() {
+        setMsg("regDevMsg", "注册中...");
+        try {
+          const mac = document.getElementById("regDevMac").value.trim();
+          const caps = document.getElementById("regDevCaps").value.trim();
+          const body = {
+            mac_address: mac,
+            firmware_version: "0.1.0",
+            hardware_version: "esp32s3-v1",
+            capabilities: caps ? caps.split(",").map(s => s.trim()).filter(Boolean) : []
+          };
+          const data = await apiFetch("/api/v1/device/register", { method:"POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body) });
+          document.getElementById("curDeviceId").value = data.device_id;
+          document.getElementById("curDeviceToken").value = data.device_token;
+          document.getElementById("teleMac").value = mac;
+          document.getElementById("bindDeviceId").value = data.device_id;
+          document.getElementById("bindMac").value = mac;
+          setMsg("regDevMsg", "注册成功，已填入当前选中设备", "ok");
+        } catch (e) {
+          setMsg("regDevMsg", `注册失败：${e.message}`, "err");
+        }
+      }
+
+      async function bindDevice() {
+        setMsg("bindMsg", "绑定中...");
+        try {
+          const deviceId = document.getElementById("bindDeviceId").value.trim();
+          const mac = document.getElementById("bindMac").value.trim();
+          const name = document.getElementById("bindName").value.trim();
+          const body = { binding_name: name, mac_address: mac };
+          const data = await apiFetch(`/api/v1/devices/${deviceId}/bind`, { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          setMsg("bindMsg", "绑定成功", "ok");
+          await loadDevices();
+        } catch (e) {
+          setMsg("bindMsg", `绑定失败：${e.message}`, "err");
+        }
+      }
+
+      async function loadCrops() {
+        try {
+          const data = await apiFetch("/api/v1/crops", { headers: headersAuth() });
+          const sel = document.getElementById("cropCode");
+          sel.innerHTML = "";
+          for (const c of data.items || []) {
+            const opt = document.createElement("option");
+            opt.value = c.crop_code;
+            opt.textContent = `${c.crop_code} - ${c.name_zh}`;
+            sel.appendChild(opt);
+          }
+          if (!sel.value && (data.items||[]).length) sel.value = data.items[0].crop_code;
+        } catch (e) {}
+      }
+
+      async function saveProfile() {
+        setMsg("profileMsg", "保存中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const crop = document.getElementById("cropCode").value;
+          const stage = document.getElementById("stageCode").value;
+          const nick = document.getElementById("plantNick").value.trim();
+          const lightMin = document.getElementById("lightMinLux").value.trim();
+          const tempMax = document.getElementById("tempMaxC").value.trim();
+          const overrides = {};
+          if (lightMin) overrides.light_min_lux = Number(lightMin);
+          if (tempMax) overrides.temp_max_c = Number(tempMax);
+          const body = { crop_code: crop, stage_code: stage, nickname: nick || null, threshold_overrides: Object.keys(overrides).length ? overrides : null };
+          await apiFetch(`/api/v1/devices/${deviceId}/profile`, { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          setMsg("profileMsg", "保存成功", "ok");
+          await loadDevices();
+        } catch (e) {
+          setMsg("profileMsg", `保存失败：${e.message}`, "err");
+        }
+      }
+
+      async function uploadTelemetry() {
+        setMsg("teleMsg", "上报中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          const mac = document.getElementById("teleMac").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          if (!mac) throw new Error("请填写 MAC（需与设备注册一致）");
+          const lux = document.getElementById("teleLux").value.trim();
+          const soil = document.getElementById("teleSoil").value.trim();
+          const metrics = {};
+          if (lux) metrics.lux = Number(lux);
+          if (soil) metrics.soil_moisture_pct = Number(soil);
+          const body = { device_id: deviceId, mac_address: mac, metrics };
+          const devToken = document.getElementById("curDeviceToken").value.trim();
+          const h = {"Content-Type":"application/json"};
+          if (devToken) { h["X-Device-Id"] = deviceId; h["X-Device-Token"] = devToken; }
+          const data = await apiFetch("/api/v1/device/telemetry", { method:"POST", headers: h, body: JSON.stringify(body) });
+          setMsg("teleMsg", `上报成功 telemetry_id=${data.telemetry_id}`, "ok");
+        } catch (e) {
+          setMsg("teleMsg", `上报失败：${e.message}`, "err");
+        }
+      }
+
+      async function evaluateAgent() {
+        setMsg("teleMsg", "推理中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const body = { device_id: deviceId, trigger_type: "manual" };
+          const data = await apiFetch("/api/v1/agent/evaluate", { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          setMsg("teleMsg", `推理完成：${data.decision}`, "ok");
+          document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          setMsg("teleMsg", `推理失败：${e.message}`, "err");
+        }
+      }
+
+      async function pullCommands() {
+        setMsg("teleMsg", "拉取命令中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          const token = document.getElementById("curDeviceToken").value.trim();
+          if (!deviceId || !token) throw new Error("需要 device_id + device_token（可用模拟设备注册获取）");
+          const data = await apiFetch(`/api/v1/device/commands/pull?x_device_id=${encodeURIComponent(deviceId)}&x_device_token=${encodeURIComponent(token)}`);
+          setMsg("teleMsg", `命令数：${(data.items||[]).length}`, "ok");
+          document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          setMsg("teleMsg", `拉取失败：${e.message}`, "err");
+        }
+      }
+
+      async function loadLatestTelemetry() {
+        setMsg("profileMsg", "查询中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const data = await apiFetch(`/api/v1/devices/${deviceId}/latest-telemetry`, { headers: headersAuth() });
+          setMsg("profileMsg", "已更新日志框", "ok");
+          document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          setMsg("profileMsg", `查询失败：${e.message}`, "err");
+        }
+      }
+
+      async function loadLogs(type) {
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const data = await apiFetch(`/api/v1/devices/${deviceId}/logs?log_type=${encodeURIComponent(type)}`, { headers: headersAuth() });
+          document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          document.getElementById("logsBox").textContent = `加载失败：${e.message}`;
+        }
+      }
+
+      async function sendManualCommand() {
+        setMsg("cmdMsg", "下发中...");
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const cmdType = document.getElementById("cmdType").value;
+          const payloadText = document.getElementById("cmdPayload").value.trim();
+          let payload = {};
+          try { payload = payloadText ? JSON.parse(payloadText) : {}; } catch { throw new Error("payload 必须是 JSON"); }
+          const body = { command_type: cmdType, payload, source: "user_manual" };
+          const data = await apiFetch(`/api/v1/devices/${deviceId}/commands`, { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          setMsg("cmdMsg", `已下发 command_id=${data.command_id}`, "ok");
+        } catch (e) {
+          setMsg("cmdMsg", `下发失败：${e.message}`, "err");
+        }
+      }
+
+      async function loadConversations() {
+        try {
+          const deviceId = document.getElementById("curDeviceId").value.trim();
+          if (!deviceId) throw new Error("请先选择设备");
+          const data = await apiFetch(`/api/v1/devices/${deviceId}/conversations`, { headers: headersAuth() });
+          document.getElementById("logsBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          document.getElementById("logsBox").textContent = `加载失败：${e.message}`;
+        }
+      }
+
+      async function loadLlmConfigs() {
+        try {
+          const data = await apiFetch("/api/v1/auth/llm-configs", { headers: headersAuth() });
+          const el = document.getElementById("llmList");
+          if (!data || !data.length) {
+            el.textContent = "暂无配置";
+            return;
+          }
+          el.textContent = data.map(c => `${c.is_default ? "★" : " "} ${c.provider} | ${c.model} | ${c.base_url}`).join("\n");
+        } catch (e) {
+          document.getElementById("llmList").textContent = `加载失败：${e.message}`;
+        }
+      }
+
+      async function saveLlmConfig() {
+        setMsg("llmMsg", "保存中...");
+        try {
+          const body = {
+            provider: document.getElementById("llmProvider").value.trim() || "openai_compatible",
+            base_url: document.getElementById("llmBaseUrl").value.trim(),
+            api_key: document.getElementById("llmApiKey").value.trim(),
+            model: document.getElementById("llmModel").value.trim() || "deepseek-v4-flash"
+          };
+          if (!body.api_key) throw new Error("请填写 API Key");
+          await apiFetch("/api/v1/auth/llm-configs", { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          document.getElementById("llmApiKey").value = "";
+          setMsg("llmMsg", "保存成功", "ok");
+          await loadLlmConfigs();
+        } catch (e) {
+          setMsg("llmMsg", `保存失败：${e.message}`, "err");
+        }
+      }
+
+      async function batchConfig() {
+        setMsg("batchMsg", "执行中...");
+        try {
+          const ids = document.getElementById("batchDeviceIds").value.split(",").map(s => s.trim()).filter(Boolean);
+          if (!ids.length) throw new Error("请填写 device_ids");
+          const behavior = {};
+          const v1 = document.getElementById("batchLight").value;
+          const v2 = document.getElementById("batchWater").value;
+          const v3 = document.getElementById("batchFert").value;
+          if (v1) behavior.auto_light_enabled = (v1 === "true");
+          if (v2) behavior.auto_irrigation_enabled = (v2 === "true");
+          if (v3) behavior.auto_fertilization_enabled = (v3 === "true");
+          const body = { target_type: "devices", device_ids: ids, config: { behavior } };
+          const data = await apiFetch("/api/v1/batch/config", { method:"POST", headers: headersAuth(), body: JSON.stringify(body) });
+          setMsg("batchMsg", `完成 batch_task_id=${data.batch_task_id}`, "ok");
+        } catch (e) {
+          setMsg("batchMsg", `失败：${e.message}`, "err");
+        }
+      }
+
+      async function openRagSettings() {
+        setMsg("ragMsg", "打开中...");
+        try {
+          const data = await apiFetch("/api/v1/rag/settings-url", { headers: headersAuth() });
+          const url = data && data.url ? data.url : null;
+          if (!url) throw new Error("未获取到RAG地址");
+          window.open(url, "_blank");
+          setMsg("ragMsg", "已打开", "ok");
+        } catch (e) {
+          setMsg("ragMsg", `打开失败：${e.message}`, "err");
+        }
+      }
+
+      async function ragReindex() {
+        setMsg("ragMsg", "重建中...");
+        try {
+          const data = await apiFetch("/api/v1/rag/reindex", { method:"POST", headers: headersAuth() });
+          setMsg("ragMsg", `完成 documents=${data.documents} chunks=${data.chunks}`, "ok");
+        } catch (e) {
+          setMsg("ragMsg", `失败：${e.message}`, "err");
+        }
+      }
+
+      async function ragQuery() {
+        document.getElementById("ragBox").textContent = "检索中...";
+        try {
+          const q = document.getElementById("ragQueryText").value.trim();
+          const limit = Number(document.getElementById("ragLimit").value || "3");
+          const data = await apiFetch("/api/v1/rag/query", { method:"POST", headers: headersAuth(), body: JSON.stringify({ query: q, limit }) });
+          document.getElementById("ragBox").textContent = JSON.stringify(data, null, 2);
+        } catch (e) {
+          document.getElementById("ragBox").textContent = `失败：${e.message}`;
+        }
+      }
+
+      (async function boot() {
+        if (store.token) {
+          showApp();
+          try {
+            const me = await apiFetch("/api/v1/auth/me", { headers: headersAuth() });
+            store.me = me;
+            document.getElementById("who").textContent = `已登录：${me.display_name || me.username}`;
+          } catch {
+            logout();
+            return;
+          }
+          await initAfterLogin();
+        } else {
+          showAuth();
+        }
+      })();
+    </script>
+  </body>
+</html>
